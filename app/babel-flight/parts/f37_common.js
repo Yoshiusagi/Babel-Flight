@@ -175,7 +175,8 @@ function wordsHTML(){
   return h+'</div>';
 }
 function wbFindHTML(L){
-  if(!WB.q.trim())return '<p class="dim wb-empty">'+esc(LANGS[L].name)+'のフレーズを、'+esc(LANGS[L].name)+'でも日本語でも探せます。<br>例: 「'+(L==='en'?'ticket':L==='ko'?'주세요':L==='es'?'agua':L==='it'?'grazie':'ありがとう')+'」「空港」</p>';
+  if(!WB.q.trim())return wbExtraHTML('<p class="dim wb-empty">'+esc(LANGS[L].name)+'のフレーズを、'+esc(LANGS[L].name)+'でも日本語でも探せます。<br>例: 「'+(L==='en'?'ticket':L==='ko'?'주세요':L==='es'?'agua':L==='it'?'grazie':'ありがとう')+'」「空港」</p>');
+  wbRecentPush(WB.q.trim());
   var r=srchRun(L,WB.q);
   if(!r.length)return '<p class="dim wb-empty">「'+esc(WB.q)+'」は、まだアプリのフレーズにありません。<br>ちがう言い方や、短い言葉でも試してみてね。</p>';
   return '<p class="dim hint">'+r.length+(r.length>=40?'件以上':'件')+'</p><ul class="wb-list">'+r.map(function(x){return wbRowHTML(L,x);}).join('')+'</ul>';
@@ -350,3 +351,12 @@ document.addEventListener('input',function(e){
   WB.q=t.value;clearTimeout(WB.tm);
   WB.tm=setTimeout(function(){var r=$('wbRes');if(r)r.innerHTML=wbFindHTML(WB.L||save.lang);},120);
 });
+/* 検索前の空き: 最近の検索と、よく調べられる言葉（iPad では表示、iPhone では隠す） */
+var WB_POPULAR=['boarding pass','layover','gate','delay','baggage','carry-on','aisle seat','turbulence','check-in','runway','passport','window seat'];
+function wbRecentPush(q){try{var a=JSON.parse(localStorage.getItem('bfRecentSearch')||'[]');a=[q].concat(a.filter(function(x){return x!==q;})).slice(0,6);localStorage.setItem('bfRecentSearch',JSON.stringify(a));}catch(e){}}
+function wbRecentList(){try{return JSON.parse(localStorage.getItem('bfRecentSearch')||'[]');}catch(e){return [];}}
+function wbExtraHTML(head){
+  var rec=wbRecentList();
+  return head+'<div class="wb-extra"><span class="lbl">最近の検索</span><div class="wb-chips">'+(rec.length?rec.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x)+'">'+esc(x)+'</button>';}).join(''):'<span class="dim">まだありません</span>')+'</div>'+
+    '<span class="lbl">よく調べられる言葉</span><div class="wb-chips">'+WB_POPULAR.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div></div>';
+}

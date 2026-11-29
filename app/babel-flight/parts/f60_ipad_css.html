@@ -1,4 +1,5 @@
 <style>
+.wb-extra{display:none}
 .ipad-langs{display:none}
 /* ===== iPad（幅760pt以上）: ホームは左に地図（固定）、右に今日のレッスンを流す。iPhone の見た目は変えない ===== */
 @media (min-width:760px){
@@ -34,5 +35,10 @@
   .wb #wbQ{min-height:76px;font-size:22px;padding:22px 22px}
   .wb #wbRes{font-size:18px}
   .wb #wbRes .card{padding:28px 28px}
+  /* 検索前の空き（iPad）: 最近の検索と、よく調べられる言葉を並べて埋める */
+  .wb-extra{display:block;margin-top:22px}
+  .wb-extra .lbl{display:block;margin:18px 0 10px}
+  .wb-chips{display:flex;flex-wrap:wrap;gap:10px}
+  .wb-chips .chip{font-size:16px;padding:10px 16px}
 }
 </style>

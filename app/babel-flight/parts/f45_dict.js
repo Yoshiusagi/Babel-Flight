@@ -209,7 +209,7 @@ function dIntroHTML(){
     '<li><span aria-hidden="true">📘</span><span>約47,000語の英和辞書</span></li>'+
     '<li><span aria-hidden="true">🆕</span><span>いまの英語 <b id="dictN">'+(n?n.toLocaleString():'1,000以上')+'</b>語(スラング・SNS・新しい言葉・航空英語・K-POPなど)</span></li>'+
     '<li><span aria-hidden="true">🤖</span><span>見つからない言葉は、AIにきけます</span></li></ul>'+
-    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>';
+    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>'+wbExtraHTML('');
 }
 function dAppHTML(q,title){
   var ap=srchRun('en',q).slice(0,5);
