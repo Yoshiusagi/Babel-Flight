@@ -1303,7 +1303,7 @@ body.gm-maptouch .sp-next>:not(.sp-map) :is(button,a,[data-node],[data-suite-go]
   #app:has(#main > .hero){max-width:1120px}
   #main:has(> .hero)::after{content:"";display:block;clear:both}
   #main:has(> .hero) > .top{clear:both;margin-left:0;width:auto}
-  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:relative;z-index:auto;margin:0 0 14px}
+  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:sticky;top:0;z-index:2;height:100vh;height:100dvh;max-height:none;margin:0;-webkit-mask:none;mask:none;opacity:1 !important}
   #main:has(> .hero) > *:not(.hero):not(.top){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
   .sheet{max-width:600px;left:0;right:0;margin-left:auto;margin-right:auto}
   /* レッスン画面: 上に機体の軌道とフェーズ、左に盤面と表示、右に問題と選択肢 */
