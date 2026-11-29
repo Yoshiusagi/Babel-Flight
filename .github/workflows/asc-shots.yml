@@ -1,6 +1,6 @@
 # App Store Connect に iPad(13インチ) のスクリーンショットを入れる（審査への提出はしない）。
 #  - push（既定）: 確認だけ（dry-run）。何も変えない。
-#  - コミットメッセージに [shots-upload] を入れて push すると、画像を入れる。
+#  - コミットメッセージに [asc-shots-go] を入れて push すると、画像を入れる（件名に限る）。
 name: App Store のiPad画像
 
 on:
@@ -25,5 +25,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           BUNDLE_ID: com.babelflight.app
-          MODE: ${{ contains(github.event.head_commit.message, '[shots-upload]') && 'upload' || 'dry-run' }}
+          MODE: ${{ contains(github.event.head_commit.message, '[asc-shots-go]') && 'upload' || 'dry-run' }}
         run: node ios-app/scripts/asc-shots.mjs
