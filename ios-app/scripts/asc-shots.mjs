@@ -1,5 +1,6 @@
 // Uploads the iPad (13-inch) App Store screenshots of version 1.0.2 to App Store Connect, through the API.
 //   node ios-app/scripts/asc-shots.mjs            (MODE=dry-run: only shows what would happen)
+//   MODE=create-version : creates version VERSION (and its Japanese slot) if missing. Does not submit.
 //   MODE=upload  : uploads every PNG in ios-app/store/ipad/ (in file-name order) to the Japanese localization
 // It never submits anything for review. It refuses to add to a set that already has screenshots.
 // Environment: ASC_KEY (contents of the .p8), ASC_KEY_ID, ASC_ISSUER_ID, BUNDLE_ID, MODE, VERSION (default 1.0.2), LOCALE (default ja).
@@ -43,6 +44,38 @@ async function main() {
   if (!apps.data || apps.data.length !== 1) throw new Error(`app not found (${apps.data ? apps.data.length : 0})`);
   const appId = apps.data[0].id;
   log(`App: ${apps.data[0].attributes.name} (${appId}) mode=${MODE}`);
+
+  if (MODE === "create-version") {
+    // バージョン 1.0.2 を作る（なければ）。日本語の入れ物も作る。審査への提出はしない。
+    const vs = await api("GET", `/v1/apps/${appId}/appStoreVersions?filter[platform]=IOS&limit=50`);
+    let ver = (vs.data || []).find((v) => v.attributes.versionString === VERSION);
+    if (!ver) {
+      const made = await api("POST", "/v1/appStoreVersions", {
+        data: {
+          type: "appStoreVersions",
+          attributes: { platform: "IOS", versionString: VERSION },
+          relationships: { app: { data: { type: "apps", id: appId } } },
+        },
+      });
+      ver = made.data;
+      log(`作成しました: ${VERSION}（${ver.attributes.appStoreState}）`);
+    } else {
+      log(`${VERSION} はすでにあります（${ver.attributes.appStoreState}）`);
+    }
+    const locs = await api("GET", `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations?limit=50`);
+    if (!(locs.data || []).some((l) => l.attributes.locale === LOCALE)) {
+      await api("POST", "/v1/appStoreVersionLocalizations", {
+        data: {
+          type: "appStoreVersionLocalizations",
+          attributes: { locale: LOCALE },
+          relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: ver.id } } },
+        },
+      });
+      log(`${LOCALE} の情報を作りました（説明文は後で入れます）`);
+    }
+    log("審査への提出はしていません。");
+    return;
+  }
 
   const versions = await api("GET", `/v1/apps/${appId}/appStoreVersions?filter[platform]=IOS&limit=50`);
   const list = versions.data || [];

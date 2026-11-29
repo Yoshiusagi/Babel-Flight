@@ -1,5 +1,6 @@
 # App Store Connect に iPad(13インチ) のスクリーンショットを入れる（審査への提出はしない）。
 #  - push（既定）: 確認だけ（dry-run）。何も変えない。
+#  - コミットメッセージに [asc-version-go] を入れて push すると、バージョン 1.0.2 を作る（提出はしない）。
 #  - コミットメッセージに [asc-shots-go] を入れて push すると、画像を入れる（件名に限る）。
 name: App Store のiPad画像
 
@@ -25,5 +26,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           BUNDLE_ID: com.babelflight.app
-          MODE: ${{ contains(github.event.head_commit.message, '[asc-shots-go]') && 'upload' || 'dry-run' }}
+          MODE: ${{ (contains(github.event.head_commit.message, '[asc-version-go]') && 'create-version') || (contains(github.event.head_commit.message, '[asc-shots-go]') && 'upload') || 'dry-run' }}
         run: node ios-app/scripts/asc-shots.mjs
