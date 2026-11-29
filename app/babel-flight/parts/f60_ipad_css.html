@@ -1,11 +1,12 @@
 <style>
+.ipad-langs{display:none}
 /* ===== iPad（幅760pt以上）: ホームは左に地図（固定）、右に今日のレッスンを流す。iPhone の見た目は変えない ===== */
 @media (min-width:760px){
   #app:has(#main > .hero){max-width:1120px}
   #main:has(> .hero)::after{content:"";display:block;clear:both}
   #main:has(> .hero) > .top{clear:both;margin-left:0;width:auto}
   #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:sticky;top:0;z-index:2;height:100vh;height:100dvh;max-height:none;margin:0;-webkit-mask:none;mask:none;opacity:1 !important}
-  #main:has(> .hero) > *:not(.hero):not(.top){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
+  #main:has(> .hero) > *:not(.hero):not(.top):not(.ipad-langs){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
   .sheet{max-width:600px;left:0;right:0;margin-left:auto;margin-right:auto}
   /* レッスン画面: 上に機体の軌道とフェーズ、左に盤面と表示、右に問題と選択肢 */
   #app:has(#main > .fl-top){max-width:1120px}
@@ -18,5 +19,10 @@
   .tabs-in{max-width:none}
   .tab{font-size:15px;padding:14px 8px 12px}
   .tab svg{width:30px;height:30px}
+  /* 学習言語の選び方: 地図の上の左側（次のフライトの横）に置く。地図の中のボタンは隠す */
+  .ipad-langs{display:block;float:left;width:calc(50% - 12px);margin:0 0 12px;box-sizing:border-box}
+  .ipad-langs .hero-langs{position:static;left:auto;right:auto;bottom:auto;padding:0}
+  #main:has(> .hero) > .hero{clear:left}
+  #hero .hero-langs{display:none}
 }
 </style>
