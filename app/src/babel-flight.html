@@ -1313,10 +1313,10 @@ body.gm-maptouch .sp-next>:not(.sp-map) :is(button,a,[data-node],[data-suite-go]
   #main:has(> .fl-top) > .board,#main:has(> .fl-top) > .led{grid-column:1;min-width:0}
   #main:has(> .fl-top) > .q{grid-column:2;grid-row:4 / span 2;min-width:0}
   /* 下のタブバー（HTML版）: iPad では中央に大きめに */
-  .tabs{left:0;right:0;margin-left:auto;margin-right:auto;max-width:720px;width:calc(100% - 48px)}
+  .tabs{left:0;right:0;margin-left:auto;margin-right:auto;max-width:760px;width:calc(100% - 48px);padding:8px 10px}
   .tabs-in{max-width:none}
-  .tab{font-size:14px;padding:12px 8px 10px}
-  .tab svg{width:26px;height:26px}
+  .tab{font-size:15px;padding:14px 8px 12px}
+  .tab svg{width:30px;height:30px}
 }
 </style>
 <style>
@@ -21109,6 +21109,8 @@ var NTAB={on:false,last:'',listening:false};
 var NTAB_SYM={home:'house',review:'arrow.left.arrow.right',record:'doc.text'};
 function natTabsSync(show,view){
   if(!BF_APP||!nat('NativeTabs'))return;
+  /* iPad（幅760px以上）はネイティブのタブバーを使わず、HTML版の大きなタブバーを出す（f60_ipad_css.html） */
+  if(window.innerWidth>=760){document.body.classList.remove('native-tabs');if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
   document.body.classList.add('native-tabs');
   natTabsListen();
   if(!show){if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}

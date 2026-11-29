@@ -333,6 +333,8 @@ var NTAB={on:false,last:'',listening:false};
 var NTAB_SYM={home:'house',review:'arrow.left.arrow.right',record:'doc.text'};
 function natTabsSync(show,view){
   if(!BF_APP||!nat('NativeTabs'))return;
+  /* iPad（幅760px以上）はネイティブのタブバーを使わず、HTML版の大きなタブバーを出す（f60_ipad_css.html） */
+  if(window.innerWidth>=760){document.body.classList.remove('native-tabs');if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
   document.body.classList.add('native-tabs');
   natTabsListen();
   if(!show){if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
