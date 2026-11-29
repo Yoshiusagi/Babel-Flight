@@ -1303,7 +1303,7 @@ body.gm-maptouch .sp-next>:not(.sp-map) :is(button,a,[data-node],[data-suite-go]
   #app:has(#main > .hero){max-width:1120px}
   #main:has(> .hero)::after{content:"";display:block;clear:both}
   #main:has(> .hero) > .top{clear:both;margin-left:0;width:auto}
-  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:sticky;top:14px;max-height:min(780px,calc(100vh - 28px));overflow:hidden;margin:0 0 14px}
+  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:relative;z-index:auto;margin:0 0 14px}
   #main:has(> .hero) > *:not(.hero):not(.top){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
   .sheet{max-width:600px;left:0;right:0;margin-left:auto;margin-right:auto}
   /* レッスン画面: 上に機体の軌道とフェーズ、左に盤面と表示、右に問題と選択肢 */
@@ -1312,6 +1312,11 @@ body.gm-maptouch .sp-next>:not(.sp-map) :is(button,a,[data-node],[data-suite-go]
   #main:has(> .fl-top) > .fl-top,#main:has(> .fl-top) > .profile,#main:has(> .fl-top) > .phase,#main:has(> .fl-top) > .pad-b{grid-column:1 / -1}
   #main:has(> .fl-top) > .board,#main:has(> .fl-top) > .led{grid-column:1;min-width:0}
   #main:has(> .fl-top) > .q{grid-column:2;grid-row:4 / span 2;min-width:0}
+  /* 下のタブバー（HTML版）: iPad では中央に大きめに */
+  .tabs{left:0;right:0;margin-left:auto;margin-right:auto;max-width:720px;width:calc(100% - 48px)}
+  .tabs-in{max-width:none}
+  .tab{font-size:14px;padding:12px 8px 10px}
+  .tab svg{width:26px;height:26px}
 }
 </style>
 <style>
