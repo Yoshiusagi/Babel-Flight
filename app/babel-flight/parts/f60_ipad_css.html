@@ -27,5 +27,12 @@
   /* 単語帳: iPad では読みやすい幅（760px）で中央に */
   #app:has(#main > .wb){max-width:760px;margin-left:auto;margin-right:auto}
   #main > .wb{max-width:760px;margin-left:auto;margin-right:auto}
+  /* 余白の調整（iPad）: レッスンは盤面を広く・選択肢を大きく、下の余白は詰める。単語の検索は入力と結果を大きく */
+  #main:has(> .fl-top){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #main:has(> .fl-top) > .pad-b{display:none}
+  #main:has(> .fl-top) .opts button{min-height:96px;font-size:20px;padding-top:22px;padding-bottom:22px}
+  .wb #wbQ{min-height:76px;font-size:22px;padding:22px 22px}
+  .wb #wbRes{font-size:18px}
+  .wb #wbRes .card{padding:28px 28px}
 }
 </style>
