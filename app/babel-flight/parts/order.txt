@@ -8,6 +8,7 @@ f16_css.html
 f17_css.html
 f18_css.html
 f19_css.html
+f60_ipad_css.html
 f20_css.html
 f21_css.html
 f22_css.html

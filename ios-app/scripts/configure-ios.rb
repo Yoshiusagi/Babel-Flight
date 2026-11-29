@@ -181,7 +181,7 @@ target.build_configurations.each do |c|
   s["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
   s["MARKETING_VERSION"] = version
   s["CURRENT_PROJECT_VERSION"] = build
-  s["TARGETED_DEVICE_FAMILY"] = "1"            # iPhone (iPads run it in iPhone mode)
+  s["TARGETED_DEVICE_FAMILY"] = "1,2"         # iPhone と iPad（iPad用の広い画面レイアウトあり）
   s["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0"
   s["PRODUCT_BUNDLE_IDENTIFIER"] = cap["appId"]
   s["CODE_SIGN_STYLE"] = "Automatic"
