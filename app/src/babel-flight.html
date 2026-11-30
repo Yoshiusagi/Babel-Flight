@@ -7070,16 +7070,60 @@ if(BF_SIM){if(document.readyState==='loading')document.addEventListener('DOMCont
 
 /* ---- レッスンの前後の演出（flight開始・レッスン完了から呼ばれる） ---- */
 function gimmickOverlay(){var o=document.createElement('div');o.setAttribute('aria-hidden','true');o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483500;overflow:hidden';document.body.appendChild(o);return o;}
-/* 搭乗券: レッスンを始めたとき、下から出てきて少し傾く */
+/* 紙を破る音: ザラッとしたノイズ（効果音オフのときは鳴らない） */
+function tearSound(){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.3),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.4)*(Math.random()<0.55?1:0.25);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=b;f.type='highpass';f.frequency.value=1600;g.gain.value=0.32;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+  }catch(e){}
+}
+/* 切り口: 上から下へ、少しずつずれるギザギザの線（本体と半券で同じ線を使う） */
+function ticketCut(H,cut){
+  var pts=[],y=0,k=0;
+  while(y<H-4){pts.push({x:cut+(k%2?2.6:-2.6)*(0.5+Math.random()*0.8),y:y});y+=6+Math.random()*4;k++;}
+  pts.push({x:cut+(Math.random()-0.5)*3,y:H});
+  return pts;
+}
+/* 紙の形（本体 or 半券）。切り口の両側に小さな切れ込み（ミシン目の名残）、切り口に白い紙の芯の線 */
+function ticketSVG(uid,W,H,pts,part){
+  var f=function(p){return p.x.toFixed(1)+' '+p.y.toFixed(1);};
+  var edge=pts.map(function(p){return 'L'+f(p);}).join(' ');
+  var shape;
+  if(part==='main')shape='M0 0 '+edge+' L0 '+H+' Z';
+  else{
+    var back=pts.slice(0,-1).reverse().map(function(p){return 'L'+f(p);}).join(' ');
+    shape='M'+f(pts[0])+' L'+W+' 0 L'+W+' '+H+' L'+f(pts[pts.length-1])+' '+back+' Z';
+  }
+  var rim='M'+f(pts[0])+' '+pts.slice(1).map(function(p){return 'L'+f(p);}).join(' ');
+  var notches=pts.filter(function(p,i){return i%2===0;}).map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.7" fill="#000"/>';}).join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+
+    '<defs><linearGradient id="'+uid+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
+    '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask></defs>'+
+    '<path d="'+shape+'" fill="url(#'+uid+'g)" mask="url(#'+uid+'m)"/>'+
+    '<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/></svg>';
+}
+/* 搭乗券: レッスンを始めたとき、下から出てきて、切り口から半券が切り離れて落ちる */
 function gimmickTicketFx(){
   if(reduceMotion||!document.body.animate)return;
-  var o=gimmickOverlay(),t=document.createElement('div');
-  var w=Math.min(300,innerWidth-40);
-  t.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;margin-left:-'+(w/2)+'px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#f6e7b4,#d4af37);color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace;box-shadow:0 12px 30px rgba(0,0,0,.45)';
-  t.innerHTML='<div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+(LANGS[save.lang]?LANGS[save.lang].name:'')+'</div><div>GATE A1 ・ SEAT 1A</div>';
-  o.appendChild(t);
-  var a=t.animate([{transform:'translateY(60px) rotate(-8deg)',opacity:0},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.45},{transform:'translateY(-10px) rotate(0deg)',opacity:1,offset:.7},{transform:'translateY(-40px)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)'});
-  a.onfinish=function(){o.remove();};
+  var o=gimmickOverlay(),t=document.createElement('div'),main=document.createElement('div'),stub=document.createElement('div');
+  var w=Math.min(300,innerWidth-40),H=118,cut=Math.round(w*0.7),pts=ticketCut(H,cut),id='tk'+Math.random().toString(36).slice(2,7);
+  var name=LANGS[save.lang]?LANGS[save.lang].name:'';
+  t.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;height:'+H+'px;margin-left:-'+(w/2)+'px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))';
+  main.style.cssText='position:absolute;inset:0';stub.style.cssText='position:absolute;inset:0';
+  main.innerHTML=ticketSVG(id+'a',w,H,pts,'main')+'<div style=\'position:absolute;left:16px;top:14px;width:'+(cut-32)+'px;color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace\'><div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+name+'</div></div>';
+  stub.innerHTML=ticketSVG(id+'b',w,H,pts,'stub')+'<div style=\'position:absolute;left:'+(cut+6)+'px;right:6px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1400;font:700 11px/1.4 "B612 Mono",monospace\'><div style="font-size:9px;letter-spacing:.2em">GATE</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">A1</div><div style="margin-top:4px">SEAT 1A</div></div>';
+  t.appendChild(main);t.appendChild(stub);o.appendChild(t);
+  var CUT=900;
+  var rise=t.animate([{transform:'translateY(60px) rotate(-8deg)',opacity:0,easing:'cubic-bezier(.2,.8,.2,1)'},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.2},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.45},{transform:'translateY(-30px) rotate(0deg)',opacity:1,offset:.8},{transform:'translateY(-40px)',opacity:0}],{duration:2000});
+  /* 切った瞬間: 本体が少し跳ねて、半券が落ちる */
+  main.animate([{transform:'translateX(0)'},{transform:'translateX(-2.5px) rotate(-.6deg)',offset:.3},{transform:'translateX(0)'}],{duration:260,delay:CUT});
+  stub.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate(5px,6px) rotate(3deg)',opacity:1,offset:.15},{transform:'translate(34px,170px) rotate(22deg)',opacity:0}],{duration:1000,delay:CUT,easing:'cubic-bezier(.45,0,.85,.4)',fill:'both'});
+  setTimeout(function(){try{tearSound();}catch(e){}vibeSeq([['big',0],['tap',90]]);},CUT);
+  rise.onfinish=function(){o.remove();};
 }
 /* シャンパン: 金の泡が下から上がる */
 function gimmickChampagne(){
@@ -7243,7 +7287,7 @@ function gimmickStamp(L){
     {transform:R+' scale(1)',opacity:1,offset:.6},
     {transform:R+' scale(1)',opacity:0}
   ],{duration:1900,easing:'ease-out',fill:'forwards'});
-  setTimeout(function(){try{gimmickSound('rip');}catch(e){}vibeSeq([['big',0]]);},650);
+  setTimeout(function(){try{tearSound();}catch(e){}vibeSeq([['big',0]]);},650);
   a.onfinish=function(){o.remove();};
 }
 /* レッスン開始（startFlight の最初に呼ぶ） */
