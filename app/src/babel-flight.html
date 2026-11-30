@@ -5872,7 +5872,8 @@ function clack(){
 function chimeOK(){tone(988,0.5,'sine',0.07,0);tone(1319,0.7,'sine',0.06,0.12);}
 function chimeBad(){tone(180,0.35,'triangle',0.1,0,-70);tone(140,0.4,'triangle',0.08,0.12,-50);}
 function chimeLand(){tone(784,0.6,'sine',0.08,0);tone(988,0.9,'sine',0.07,0.35);tone(784,0.9,'sine',0.05,0.75);}
-function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+/* iPhone app: navigator.vibrate does nothing inside the native WebView, so use the Haptics plugin (hapt) */
+function buzz(ms){if(BF_APP){try{hapt('tap');}catch(e){}return;}try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var tts={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),voices:[]};
 function loadVoices(){try{tts.voices=speechSynthesis.getVoices()||[];}catch(e){}}
 if(tts.ok){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
