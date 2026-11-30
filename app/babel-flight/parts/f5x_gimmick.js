@@ -184,8 +184,10 @@ function ticketSVG(uid,W,H,pts,part){
   var notches=pts.filter(function(p,i){return i%2===0;}).map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.7" fill="#000"/>';}).join('');
   return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+
     '<defs><linearGradient id="'+uid+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
-    '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask></defs>'+
+    '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask>'+
+    '<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .3 -.06" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs>'+
     '<path d="'+shape+'" fill="url(#'+uid+'g)" mask="url(#'+uid+'m)"/>'+
+    '<path d="'+shape+'" fill="#000" filter="url(#'+uid+'n)" mask="url(#'+uid+'m)"/>'+
     '<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/></svg>';
 }
 /* 搭乗券: レッスンを始めたとき、下から出てきて、切り口から半券が切り離れて落ちる */

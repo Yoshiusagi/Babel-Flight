@@ -1,6 +1,10 @@
 <style>
 .wb-extra{display:none}
 .ipad-langs{display:none}
+/* 試作「ページ全体の地図」がオンのときは、地図の下の言語行が一覧に隠れるので、地図の上の行を使う（iPhone） */
+body.gm-pagemap .ipad-langs{display:block;padding:0 0 10px}
+body.gm-pagemap .ipad-langs .hero-langs{position:static;left:auto;right:auto;bottom:auto;padding:0}
+body.gm-pagemap #hero .hero-langs{display:none}
 /* ===== iPad（幅760pt以上）: ホームは左に地図（固定）、右に今日のレッスンを流す。iPhone の見た目は変えない ===== */
 @media (min-width:760px){
   #app:has(#main > .hero){max-width:1120px}
