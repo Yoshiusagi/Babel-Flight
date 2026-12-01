@@ -28411,7 +28411,7 @@ function dfCapLeft(){var c=dfS().cap;return c<0?Infinity:Math.max(0,c-dfMonth())
 
 /* ---- the look, on the whole page ---- */
 function dfApply(){
-  var r=rootEl,lv=DF_MAP[dfEq('lv')],ps=dfEq('ps'),fr=dfEq('fr');
+  var r=rootEl,lv=DF_MAP[dfEq('lv')],ps=dfEq('ps')||'ps-retro',fr=dfEq('fr');/* 何も選んでいないときは、紙の券（レトロペーパー）が標準 */
   if(lv){r.setAttribute('data-lv',lv[1]);r.style.setProperty('--lv1',lv[6][0]);r.style.setProperty('--lv2',lv[6][1]);}
   else{r.removeAttribute('data-lv');r.style.removeProperty('--lv1');r.style.removeProperty('--lv2');}
   if(ps)r.setAttribute('data-ps',ps);else r.removeAttribute('data-ps');
