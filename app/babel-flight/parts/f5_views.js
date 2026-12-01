@@ -345,7 +345,7 @@ function tearMakeClone(stub){
   cl.style.setProperty('--p','1');
   stub.parentNode.appendChild(cl);
   stub.style.transition='none';
-  stub._torn={X:0,f:0,cl:cl,core:tearCoreEl(cl),stress:tearStressEl(cl,'L')};
+  stub._torn={X:0,f:0,cl:cl,core:tearCoreEl(cl),stress:tearStressEl(cl,'L'),topcore:tearCoreEl(cl)};
   return stub._torn;
 }
 function tearStart(band,cx){
@@ -401,6 +401,30 @@ function tearPolyR(a,W,H){
   for(var i=a.length-1;i>=0;i--)q.push(a[i][0].toFixed(1)+'px '+a[i][1].toFixed(1)+'px');
   return 'polygon('+q.join(',')+')';
 }
+function tearTopPts(x){
+  /* 切れた上の縁（ミシン目の所）のギザギザ。引きちぎった跡は、まっすぐではなく高さがそろわない */
+  var M=14,a=[];
+  for(var k=0;k<=M;k++){
+    var h=Math.abs(Math.sin(k*4.31+0.7)*9876.54)%1;
+    a.push([x*k/M,1.2+h*3.6]);
+  }
+  return a;
+}
+function tearPolyLTop(seam,W,H){
+  /* 垂れる側の形：上の縁はギザギザに切れていて、切れ目の線で右と噛み合う */
+  var top=tearTopPts(seam[0][0]),q=['0px '+top[0][1].toFixed(1)+'px'],i;
+  for(i=1;i<top.length;i++)q.push(top[i][0].toFixed(1)+'px '+top[i][1].toFixed(1)+'px');
+  for(i=0;i<seam.length;i++)q.push(seam[i][0].toFixed(1)+'px '+seam[i][1].toFixed(1)+'px');
+  q.push('0px '+H.toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+function tearBandTop(x){
+  /* 上の縁に沿った白い紙の芯の帯（厚み約2px） */
+  var top=tearTopPts(x),q=[],i;
+  for(i=0;i<top.length;i++)q.push(top[i][0].toFixed(1)+'px '+top[i][1].toFixed(1)+'px');
+  for(i=top.length-1;i>=0;i--)q.push(top[i][0].toFixed(1)+'px '+(top[i][1]+2.2).toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
 /* 垂れ具合：引いた量の二乗で重力っぽく下がる。離した後は少しだけ余計に垂れて、そこで止まる */
 function tearPose(f,sag){
   /* 引いている間は紙が一枚のまま。切れた側は数pxだけ開いて、ほとんど元の位置にいる */
@@ -416,7 +440,9 @@ function tearPaintX(X){
   st.style.setProperty('--p',f.toFixed(3));
   var seam=tearSeam(x,W,H,6*f);
   st.style.clipPath=tearPolyR(seam,W,H);
-  cl.style.clipPath=tearPolyL(seam,H);
+  cl.style.clipPath=tearPolyLTop(seam,W,H);
+  /* 上の縁：ちぎれた跡の白い芯（切れた所だけ） */
+  if(T.topcore){T.topcore.style.clipPath=tearBandTop(seam[0][0]);T.topcore.style.opacity=f>0.01?'1':'0';}
   /* 切れた断面の白い芯：残る側は右（+）、垂れる側は左（-）の細い帯だけ見せる */
   var shown=f>0.01?'1':'0';
   if(st._core){st._core.style.clipPath=tearBand(seam,3.5,H);st._core.style.opacity=shown;}
@@ -456,10 +482,23 @@ function tearFibres(T,st,x,W,H,f,seam){
       /* 切れる位置（引いた量）。0.35〜0.95の間で、繊維ごとにバラバラ */
       T.fibT.push(0.35+((k*0.618)%1)*0.6);
     }
+    /* 上の縁の繊維：ちぎった跡から、上の券の下端へ数本はみ出す（svgははみ出しても見える） */
+    T.frP=[];
+    for(var q=0;q<10;q++){
+      var fp=document.createElementNS(NS,'path');
+      fp.setAttribute('fill','none');fp.setAttribute('stroke-linecap','round');fp.setAttribute('stroke-width','0.9');
+      fp.style.stroke='var(--core,#fffbf1)';
+      svg.appendChild(fp);T.frP.push(fp);
+    }
     st.parentNode.appendChild(svg);T.fib=svg;
   }
   var on=f>0.02&&f<0.97;
   T.fib.style.display=on?'block':'none';
+  for(var qq=0;qq<T.frP.length;qq++){
+    var xk=x*(qq+0.5)/T.frP.length,len=2+((qq*3)%3),dx=((qq*5)%3-1)*0.8;
+    T.frP[qq].style.display=(on&&x>1)?'block':'none';
+    T.frP[qq].setAttribute('d','M'+xk.toFixed(1)+' 0 Q'+(xk+dx*0.5).toFixed(1)+' '+(-len*0.6).toFixed(1)+' '+(xk+dx).toFixed(1)+' '+(-len).toFixed(1));
+  }
   if(!on)return;
   for(var j=0;j<T.fibP.length;j++){
     var yy=H*(0.05+((j*0.618)%1)*0.9);
