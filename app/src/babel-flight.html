@@ -6406,7 +6406,7 @@ function tearTeethHTML(){
     /* ミシン目（上の点線）は、指の左側から消えていく */
     '.pass-stub::before{-webkit-mask-image:linear-gradient(to right,transparent calc(var(--p,0)*100%),#000 calc(var(--p,0)*100% + 1px));mask-image:linear-gradient(to right,transparent calc(var(--p,0)*100%),#000 calc(var(--p,0)*100% + 1px))}'+
     '.tear-fall{pointer-events:none;will-change:transform,clip-path}'+
-    '.tear-core{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background:var(--core,#fffbf1);opacity:0;transition:opacity .15s ease}'+
+    '.tear-core{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background:rgba(255,250,236,.5);opacity:0;transition:opacity .15s ease}'+
     '.tear-stress{position:absolute;top:0;bottom:0;pointer-events:none;opacity:0}'+
     '.pass-stub::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,0px);width:7px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,0));opacity:var(--seam,0)}'+
     '.pass-stub.tear-fall::after{left:calc(var(--x,0px) - 7px);background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,0))}'+
@@ -6433,9 +6433,10 @@ function tearStressEl(parent,dir){
   var s=document.createElement('i');
   s.className='tear-stress';
   s.setAttribute('aria-hidden','true');
+  var c='255,250,238';
   s.style.background=dir==='L'
-    ?'linear-gradient(to left,rgba(255,251,240,.95),rgba(255,251,240,0))'
-    :'linear-gradient(to right,rgba(255,251,240,.95),rgba(255,251,240,0))';
+    ?'linear-gradient(to left,rgba('+c+',.4) 0%,rgba('+c+',.14) 45%,rgba('+c+',0) 100%)'
+    :'linear-gradient(to right,rgba('+c+',.4) 0%,rgba('+c+',.14) 45%,rgba('+c+',0) 100%)';
   parent.appendChild(s);
   return s;
 }
@@ -6470,17 +6471,20 @@ function tearSeam(X,W,H,bow){
   /* 切れ目はまっすぐではなく、紙の繊維のようにガタガタにする（同じ線で左右が噛み合う）。
      1点ごとに大きさの違うギザつき＋ときどき繊維が飛び出す小さな山。
      bow：引っ張りで切れ目が真ん中だけ少し膨らむ（紙が伸びて反っている感じ） */
-  var N=26,a=[];
+  var N=60,a=[];
   for(var i=0;i<=N;i++){
-    /* 同じ間隔のギザギザにならないよう、点ごとに少しずつ違う揺れ方にする */
-    var h1=Math.abs(Math.sin(i*12.9898+3.1)*43758.5453)%1;
-    var h2=Math.abs(Math.sin(i*78.233+1.7)*12345.679)%1;
-    var j=(h1*2-1)*3.2*((i===0||i===N)?0.3:1);
-    if(h2>0.78&&i>0&&i<N)j+=2.5+h2*2; /* ときどき、繊維が白く飛び出す */
+    /* 細かく細かくゆらぐ線にする（三角形のギザギザにすると、人工的に見えるため） */
+    var j=tearRough(i)*1.5*((i===0||i===N)?0.3:1);
     if(bow)j+=bow*Math.sin(Math.PI*i/N);
     a.push([Math.max(0,Math.min(W,X+j)),H*i/N]);
   }
   return a;
+}
+function tearRough(i){
+  /* 周期がばれない、なめらかな揺れ（-1〜1くらい）。点ごとの小さなばらつきを足す */
+  var smooth=Math.sin(i*0.91+1.3)*0.5+Math.sin(i*2.37+0.4)*0.3+Math.sin(i*5.93+2.1)*0.2;
+  var grain=(Math.abs(Math.sin(i*12.9898+3.1)*43758.5453)%1)-0.5;
+  return smooth*0.8+grain*0.3;
 }
 function tearBand(a,dx,H){
   /* 切れ目から dx(px) 離れた帯（紙の芯が白く見える幅）。切れ目の線を往復して作る */
@@ -6510,11 +6514,8 @@ function tearPolyR(a,W,H){
 }
 function tearTopPts(x){
   /* 切れた上の縁（ミシン目の所）のギザギザ。引きちぎった跡は、まっすぐではなく高さがそろわない */
-  var M=14,a=[];
-  for(var k=0;k<=M;k++){
-    var h=Math.abs(Math.sin(k*4.31+0.7)*9876.54)%1;
-    a.push([x*k/M,1.2+h*3.6]);
-  }
+  var M=40,a=[];
+  for(var k=0;k<=M;k++)a.push([x*k/M,2+tearRough(k+200)*1.1]);
   return a;
 }
 function tearPolyLTop(seam,W,H){
@@ -6529,7 +6530,7 @@ function tearBandTop(x){
   /* 上の縁に沿った白い紙の芯の帯（厚み約2px） */
   var top=tearTopPts(x),q=[],i;
   for(i=0;i<top.length;i++)q.push(top[i][0].toFixed(1)+'px '+top[i][1].toFixed(1)+'px');
-  for(i=top.length-1;i>=0;i--)q.push(top[i][0].toFixed(1)+'px '+(top[i][1]+2.2).toFixed(1)+'px');
+  for(i=top.length-1;i>=0;i--)q.push(top[i][0].toFixed(1)+'px '+(top[i][1]+1.4).toFixed(1)+'px');
   return 'polygon('+q.join(',')+')';
 }
 /* 垂れ具合：引いた量の二乗で重力っぽく下がる。離した後は少しだけ余計に垂れて、そこで止まる */
@@ -6583,29 +6584,17 @@ function tearFibres(T,st,x,W,H,f,seam){
     for(var k=0;k<TEAR_FIBRES;k++){
       var p=document.createElementNS(NS,'path');
       p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');
-      p.setAttribute('stroke-width',(k%3===0?1.4:0.9).toFixed(1));
+      p.setAttribute('stroke-width',(k%3===0?0.9:0.6).toFixed(1));
       p.style.stroke='var(--core,#fffbf1)';
+      p.style.strokeOpacity='.6';
       svg.appendChild(p);T.fibP.push(p);
       /* 切れる位置（引いた量）。0.35〜0.95の間で、繊維ごとにバラバラ */
       T.fibT.push(0.35+((k*0.618)%1)*0.6);
-    }
-    /* 上の縁の繊維：ちぎった跡から、上の券の下端へ数本はみ出す（svgははみ出しても見える） */
-    T.frP=[];
-    for(var q=0;q<10;q++){
-      var fp=document.createElementNS(NS,'path');
-      fp.setAttribute('fill','none');fp.setAttribute('stroke-linecap','round');fp.setAttribute('stroke-width','0.9');
-      fp.style.stroke='var(--core,#fffbf1)';
-      svg.appendChild(fp);T.frP.push(fp);
     }
     st.parentNode.appendChild(svg);T.fib=svg;
   }
   var on=f>0.02&&f<0.97;
   T.fib.style.display=on?'block':'none';
-  for(var qq=0;qq<T.frP.length;qq++){
-    var xk=x*(qq+0.5)/T.frP.length,len=2+((qq*3)%3),dx=((qq*5)%3-1)*0.8;
-    T.frP[qq].style.display=(on&&x>1)?'block':'none';
-    T.frP[qq].setAttribute('d','M'+xk.toFixed(1)+' 0 Q'+(xk+dx*0.5).toFixed(1)+' '+(-len*0.6).toFixed(1)+' '+(xk+dx).toFixed(1)+' '+(-len).toFixed(1));
-  }
   if(!on)return;
   for(var j=0;j<T.fibP.length;j++){
     var yy=H*(0.05+((j*0.618)%1)*0.9);
