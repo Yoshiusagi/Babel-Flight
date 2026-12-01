@@ -7076,26 +7076,26 @@ if(BF_SIM){if(document.readyState==='loading')document.addEventListener('DOMCont
 
 /* ---- レッスンの前後の演出（flight開始・レッスン完了から呼ばれる） ---- */
 function gimmickOverlay(){var o=document.createElement('div');o.setAttribute('aria-hidden','true');o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483500;overflow:hidden';document.body.appendChild(o);return o;}
-/* 紙を破る音: ザラッとしたノイズ（効果音オフのときは鳴らない） */
-function tearSound(){
+/* 紙を破る音: ザラッとしたノイズ（効果音オフのときは鳴らない）。g は音量 */
+function tearSound(g){
   if(!save.sound)return;var a=audio();if(!a)return;
   try{
     var n=Math.floor(a.sampleRate*0.3),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
     for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.4)*(Math.random()<0.55?1:0.25);
-    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
-    s.buffer=b;f.type='highpass';f.frequency.value=1600;g.gain.value=0.32;
-    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();
+    s.buffer=b;f.type='highpass';f.frequency.value=1600;gn.gain.value=(g===undefined?0.32:g);
+    s.connect(f);f.connect(gn);gn.connect(a.destination);s.start();
   }catch(e){}
 }
-/* 切り口: 上から下へ、少しずつずれるギザギザの線（本体と半券で同じ線を使う） */
+/* 切り口: 上から下へ、少しずつずれるギザギザの線 */
 function ticketCut(H,cut){
   var pts=[],y=0,k=0;
   while(y<H-4){pts.push({x:cut+(k%2?2.6:-2.6)*(0.5+Math.random()*0.8),y:y});y+=6+Math.random()*4;k++;}
   pts.push({x:cut+(Math.random()-0.5)*3,y:H});
   return pts;
 }
-/* 紙の形（本体 or 半券）。切り口の両側に小さな切れ込み（ミシン目の名残）、切り口に白い紙の芯の線 */
-function ticketSVG(uid,W,H,pts,part){
+/* 紙の形（本体 or 半券）。切れ込み（ミシン目の名残）。withRim のときだけ切り口の白い紙の芯を描く */
+function ticketSVG(uid,W,H,pts,part,withRim){
   var f=function(p){return p.x.toFixed(1)+' '+p.y.toFixed(1);};
   var edge=pts.map(function(p){return 'L'+f(p);}).join(' ');
   var shape;
@@ -7106,32 +7106,99 @@ function ticketSVG(uid,W,H,pts,part){
   }
   var rim='M'+f(pts[0])+' '+pts.slice(1).map(function(p){return 'L'+f(p);}).join(' ');
   var notches=pts.filter(function(p,i){return i%2===0;}).map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.7" fill="#000"/>';}).join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+
-    '<defs><linearGradient id="'+uid+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
+  var defs='<defs><linearGradient id="'+uid+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+W+'" y2="'+H+'"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
     '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask>'+
-    '<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .3 -.06" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs>'+
+    '<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .3 -.06" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+defs+
     '<path d="'+shape+'" fill="url(#'+uid+'g)" mask="url(#'+uid+'m)"/>'+
     '<path d="'+shape+'" fill="#000" filter="url(#'+uid+'n)" mask="url(#'+uid+'m)"/>'+
-    '<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/></svg>';
+    (withRim?'<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/>':'')+'</svg>';
 }
-/* 搭乗券: レッスンを始めたとき、下から出てきて、切り口から半券が切り離れて落ちる */
+/* 本体の文字と、半券の文字（バーコード入り） */
+function ticketMainTxt(cut,name){
+  return '<div style=\'position:absolute;left:16px;top:14px;width:'+(cut-32)+'px;color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace\'><div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+name+'</div></div>'+
+    '<div style=\'position:absolute;left:16px;bottom:11px;color:#1a1400;font:700 9px/1 "B612 Mono",monospace;letter-spacing:.14em;opacity:.7\'>BF223 ・ ECONOMY</div>';
+}
+function ticketBarcode(){
+  var seed=7,x=0,bars='',on=true;
+  while(x<72){seed=(seed*9301+49297)%233280;var bw=1+Math.floor(seed/233280*3);if(on)bars+='<rect x="'+x+'" y="0" width="'+bw+'" height="24" fill="#1a1400"/>';x+=bw;on=!on;}
+  return '<svg width="72" height="24" viewBox="0 0 72 24" style="display:block">'+bars+'</svg>';
+}
+function ticketStubTxt(cut){
+  return '<div style=\'position:absolute;left:'+(cut+6)+'px;right:6px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1400;font:700 11px/1.4 "B612 Mono",monospace\'><div style="font-size:9px;letter-spacing:.2em">GATE</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">A1</div><div style="margin-top:2px">SEAT 1A</div><div style="margin-top:6px">'+ticketBarcode()+'</div></div>';
+}
+/* 搭乗券: 下から出てきて、点線の上を指でなぞると切れる。指を離すと残りは自動で切れる。
+   切れた部分は少しずつずれて、半券はひらひら落ちる */
 function gimmickTicketFx(){
   if(reduceMotion||!document.body.animate)return;
-  var o=gimmickOverlay(),t=document.createElement('div'),main=document.createElement('div'),stub=document.createElement('div');
-  var w=Math.min(300,innerWidth-40),H=118,cut=Math.round(w*0.7),pts=ticketCut(H,cut),id='tk'+Math.random().toString(36).slice(2,7);
+  var o=gimmickOverlay(),w=Math.min(300,innerWidth-40),H=118,cut=Math.round(w*0.7),pts=ticketCut(H,cut),id='tk'+Math.random().toString(36).slice(2,7);
   var name=LANGS[save.lang]?LANGS[save.lang].name:'';
-  t.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;height:'+H+'px;margin-left:-'+(w/2)+'px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))';
-  main.style.cssText='position:absolute;inset:0';stub.style.cssText='position:absolute;inset:0';
-  main.innerHTML=ticketSVG(id+'a',w,H,pts,'main')+'<div style=\'position:absolute;left:16px;top:14px;width:'+(cut-32)+'px;color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace\'><div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+name+'</div></div>';
-  stub.innerHTML=ticketSVG(id+'b',w,H,pts,'stub')+'<div style=\'position:absolute;left:'+(cut+6)+'px;right:6px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1400;font:700 11px/1.4 "B612 Mono",monospace\'><div style="font-size:9px;letter-spacing:.2em">GATE</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">A1</div><div style="margin-top:4px">SEAT 1A</div></div>';
-  t.appendChild(main);t.appendChild(stub);o.appendChild(t);
-  var CUT=900;
-  var rise=t.animate([{transform:'translateY(60px) rotate(-8deg)',opacity:0,easing:'cubic-bezier(.2,.8,.2,1)'},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.2},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.45},{transform:'translateY(-30px) rotate(0deg)',opacity:1,offset:.8},{transform:'translateY(-40px)',opacity:0}],{duration:2000});
-  /* 切った瞬間: 本体が少し跳ねて、半券が落ちる */
-  main.animate([{transform:'translateX(0)'},{transform:'translateX(-2.5px) rotate(-.6deg)',offset:.3},{transform:'translateX(0)'}],{duration:260,delay:CUT});
-  stub.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate(5px,6px) rotate(3deg)',opacity:1,offset:.15},{transform:'translate(34px,170px) rotate(22deg)',opacity:0}],{duration:1000,delay:CUT,easing:'cubic-bezier(.45,0,.85,.4)',fill:'both'});
-  setTimeout(function(){try{tearSound();}catch(e){}vibeSeq([['big',0],['tap',90]]);},CUT);
-  rise.onfinish=function(){o.remove();};
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;height:'+H+'px;margin-left:-'+(w/2)+'px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));pointer-events:auto;touch-action:none;cursor:grab';
+  function layer(part,k,rim,txt){var d=document.createElement('div');d.style.cssText='position:absolute;inset:0';d.innerHTML=ticketSVG(id+part+k,w,H,pts,part,rim)+txt;wrap.appendChild(d);return d;}
+  var mB=layer('main','b',false,ticketMainTxt(cut,name)),sB=layer('stub','b',false,ticketStubTxt(cut)),mT=layer('main','t',true,ticketMainTxt(cut,name)),sT=layer('stub','t',true,ticketStubTxt(cut));
+  var fib=document.createElementNS('http://www.w3.org/2000/svg','svg'),fpath=document.createElementNS('http://www.w3.org/2000/svg','path');
+  fib.setAttribute('width',w);fib.setAttribute('height',H);fib.setAttribute('viewBox','0 0 '+w+' '+H);fib.style.cssText='position:absolute;left:0;top:0;overflow:visible;pointer-events:none';
+  fpath.setAttribute('fill','none');fpath.setAttribute('stroke','#fffaf0');fpath.setAttribute('stroke-width','.8');fpath.setAttribute('stroke-linecap','round');
+  fib.appendChild(fpath);wrap.appendChild(fib);
+  o.appendChild(wrap);
+  var Y=0,state='ready',drag=false,lastSnd=0,lastStep=0;
+  function paint(){
+    var r=Y/H,dx=10*r,th=5*r,dy=2*r,y=Y.toFixed(1);
+    mT.style.clipPath=sT.style.clipPath='inset(0px 0px calc(100% - '+y+'px) 0px)';
+    mB.style.clipPath=sB.style.clipPath='inset('+y+'px 0px 0px 0px)';
+    sT.style.transformOrigin=cut+'px '+y+'px';
+    sT.style.transform='translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) rotate('+th.toFixed(2)+'deg)';
+    /* 切れ目の前線に残る紙の繊維（引っ張られて伸び、限界で切れる） */
+    var d='';
+    if(Y>0&&Y<H&&dx<=7){for(var k=-2;k<=2;k++){var x0=cut+k*5+(k%2?1:-1)*0.8;d+='M'+x0.toFixed(1)+' '+y+' Q'+(x0+dx/2).toFixed(1)+' '+(Y+2.5).toFixed(1)+' '+(x0+dx).toFixed(1)+' '+y+' ';}}
+    fpath.setAttribute('d',d);
+  }
+  function setY(v){
+    v=Math.max(0,Math.min(H,v));if(v<=Y)return;
+    var prev=Y;Y=v;paint();
+    if(Math.floor(Y/12)!==Math.floor(prev/12)&&Date.now()-lastSnd>50){lastSnd=Date.now();tearSound(0.1);}
+    if(Math.floor(Y/36)!==Math.floor(prev/36))hapt('tap');
+  }
+  function complete(){
+    if(state==='done')return;state='done';setY(H);fib.style.display='none';
+    sT.animate([{transform:sT.style.transform,opacity:1},{transform:'translate(18px,-4px) rotate(9deg)',opacity:1,offset:.18},{transform:'translate(40px,170px) rotate(26deg)',opacity:0}],{duration:1100,easing:'cubic-bezier(.45,0,.85,.4)',fill:'both'});
+    mT.animate([{transform:'translateX(0)'},{transform:'translateX(-2.5px) rotate(-.6deg)',offset:.3},{transform:'translateX(0)'}],{duration:260});
+    tearSound(0.34);vibeSeq([['big',0],['tap',90]]);
+    setTimeout(function(){try{wrap.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=function(){o.remove();};}catch(e){o.remove();}},1000);
+  }
+  function finishTear(){
+    if(state!=='ready')return;state='tearing';
+    var from=Y,t0=performance.now(),dur=Math.max(260,(H-from)*6);
+    (function step(now){
+      var k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      setY(from+(H-from)*e);
+      if(k<1&&o.isConnected)requestAnimationFrame(step);else complete();
+    })(t0);
+  }
+  function loc(e){var r=wrap.getBoundingClientRect();return {x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*H/r.height};}
+  var hint=document.createElement('div');
+  hint.textContent='点線をなぞって切る ✂';
+  hint.style.cssText='position:absolute;left:50%;bottom:calc(18% - 34px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,20,36,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap';
+  o.appendChild(hint);
+  hint.animate([{opacity:0},{opacity:1}],{delay:700,duration:400,fill:'backwards'});
+  wrap.addEventListener('pointerdown',function(e){
+    if(state!=='ready')return;var p=loc(e);if(Math.abs(p.x-cut)>44)return;
+    drag=true;try{wrap.setPointerCapture(e.pointerId);}catch(_){}
+    hint.remove();e.preventDefault();
+  });
+  wrap.addEventListener('pointermove',function(e){
+    if(!drag||state!=='ready')return;var p=loc(e);
+    if(Math.abs(p.x-cut)<=60)setY(p.y);
+  });
+  function endDrag(){if(!drag)return;drag=false;if(state==='ready'&&Y>0)finishTear();}
+  wrap.addEventListener('pointerup',endDrag);wrap.addEventListener('pointercancel',endDrag);
+  /* 最初に出てくる動き（ここでは切らない）→ 指で切るのを待つ */
+  wrap.animate([{transform:'translateY(60px) rotate(0deg)',opacity:0,easing:'cubic-bezier(.2,.8,.2,1)'},{transform:'translateY(0)',opacity:1}],{duration:900,fill:'forwards'});
+  paint();
+  /* 9秒触られなければ自動で切る。何があっても16秒で消す */
+  setTimeout(function(){if(state==='ready'&&Y===0){hint.remove();finishTear();}},9000);
+  setTimeout(function(){if(o.isConnected)o.remove();},16000);
 }
 /* シャンパン: 金の泡が下から上がる */
 function gimmickChampagne(){
