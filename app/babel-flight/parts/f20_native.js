@@ -100,11 +100,14 @@ function widgetPush(){
   try{
     var s=streakNow(),t=todayCount(),due=dueList(save.lang).length;
     var LGw=LANGS[save.lang]||{};
+    /* ランク（RANKS と同じ区切り）：今のランクの始まりと、次のランクの始まりのマイル数 */
+    var mi=Math.max(0,Math.round(+save.miles||0)),cur=RANKS[0],nxt=null;
+    for(var ri=0;ri<RANKS.length;ri++){if(mi>=RANKS[ri][2]){cur=RANKS[ri];nxt=RANKS[ri+1]||null;}}
     ownCall('WidgetBridge','setSummary',{
       line1:'Babel Flight',
       line2:uiF('連続{0}日',[s]),
       line3:uiF('今日 {0}/{1}レッスン',[t,save.goal])+(due?' ・ '+uiF('復習 {0}フレーズ',[due]):''),
-      streak:s,done:t,goal:save.goal,reviews:due,dest:LGw.city||''
+      streak:s,done:t,goal:save.goal,reviews:due,dest:LGw.city||'',rankEn:cur[1],miles:mi,milesFrom:cur[2],milesTo:nxt?nxt[2]:0,flights:Math.max(0,Math.round(+save.flights||0))
     }).catch(function(){});
   }catch(e){}
 }
