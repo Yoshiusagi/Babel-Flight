@@ -32,15 +32,21 @@ function devPut(d){try{localStorage.setItem(DEV_KEY,JSON.stringify(d));}catch(e)
 /* ---- vibration ---- */
 var VIB_WEB=false;
 try{VIB_WEB=!BF_APP&&typeof navigator.vibrate==='function'&&/Android/i.test(navigator.userAgent||'');}catch(e){}
-function vibOK(){return BF_APP?!!nat('Haptics'):VIB_WEB;}
+/* iPhone: the Haptics plugin is called through the native bridge directly. window.Capacitor.Plugins only
+   lists plugins the web page has registered, and this page never registers Haptics, so the old check
+   (nat('Haptics')) was false and every buzz was silently skipped. */
+function vibOK(){return BF_APP?true:VIB_WEB;}
+function hapCall(method,arg){
+  return ownCall('Haptics',method,arg).catch(function(){return natCall('Haptics',method,arg);});
+}
 function hapt(kind){
   if(!vibOK()||!devSet().vib)return;
   if(BF_APP){
     var p;
-    if(kind==='ok')p=natCall('Haptics','notification',{type:'SUCCESS'});
-    else if(kind==='ng')p=natCall('Haptics','notification',{type:'ERROR'});
-    else if(kind==='big')p=natCall('Haptics','impact',{style:'HEAVY'});
-    else p=natCall('Haptics','impact',{style:'LIGHT'});
+    if(kind==='ok')p=hapCall('notification',{type:'SUCCESS'});
+    else if(kind==='ng')p=hapCall('notification',{type:'ERROR'});
+    else if(kind==='big')p=hapCall('impact',{style:'HEAVY'});
+    else p=hapCall('impact',{style:'LIGHT'});
     p.catch(function(){});
     return;
   }

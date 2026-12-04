@@ -243,7 +243,7 @@ function pronListen(lang,onLive,done,state){
       var r=pronBest(d.t,alts,L);PRX.res=r;pronNote(L,r);
       o.className='pron-out pa-out';o.innerHTML=pronResHTML(r,L);
       if(r.score>=90&&typeof chimeOK==='function')chimeOK();
-      try{if(navigator.vibrate&&typeof save==='object'&&save.vib!==false)navigator.vibrate(r.score>=90?[20]:[12,60,12]);}catch(e){}
+      try{if(typeof save==='object'&&save.vib!==false&&typeof hapt==='function')hapt(r.score>=90?'ok':'ng');}catch(e){}
     },function(on){
       main.classList.toggle('rec',on);
       if(label)label.innerHTML=on?'聞いています…<small>言い終わったら少し待ってね(もう一度押すと止まる)</small>':'発音チェック<em class="pa-badge">FIRST</em><small>言ったすぐあとに、どこをどう直すか教えます</small>';
