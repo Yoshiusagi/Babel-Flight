@@ -133,6 +133,8 @@ function completeLesson(o){
   cineLanding({no:o.landNo,city:c[0],cityJp:c[1],coord:ix>=0&&!o.city?fmtCoord(c):'',grade:o.grade[1]},function(){
     var main=$('main');main.innerHTML=h;main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');
     window.scrollTo(0,0);chimeLand();
+    setTimeout(function(){try{stampSound();}catch(e){}},380);
+    if(rankAfter>rankBefore)setTimeout(function(){try{rankUpSound();}catch(e){}},1100);
     if(goalJust)confetti();
     if(typeof fxLand==='function')fxLand(goalJust,streakUp&&save.streak>1);
   });

@@ -443,6 +443,7 @@ function gimmickStamp(L){
 }
 /* レッスン開始（startFlight の最初に呼ぶ） */
 function gimmickOnStart(){
+  try{boardChime();}catch(e){}
   if(gimmickOn('ticketfx')&&gimmickCab()==='lounge')gimmickTicketFx();
 }
 /* レッスン完了（completeLesson の最初に呼ぶ） */

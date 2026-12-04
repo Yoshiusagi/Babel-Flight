@@ -304,6 +304,28 @@ function clack(){
 function chimeOK(){tone(988,0.5,'sine',0.07,0);tone(1319,0.7,'sine',0.06,0.12);}
 function chimeBad(){tone(180,0.35,'triangle',0.1,0,-70);tone(140,0.4,'triangle',0.08,0.12,-50);}
 function chimeLand(){tone(784,0.6,'sine',0.08,0);tone(988,0.9,'sine',0.07,0.35);tone(784,0.9,'sine',0.05,0.75);}
+/* スタンプを押す音: 低いドンという打撃音 + 紙の上で跳ねる短いノイズ */
+function stampSound(){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.09),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=0.5;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+  }catch(e){}
+  tone(120,0.18,'sine',0.09,0,-40);
+}
+/* 搭乗チャイム（ピンポーン） */
+function boardChime(){tone(1046,0.35,'sine',0.05,0);tone(784,0.6,'sine',0.05,0.28);}
+/* ランクアップのファンファーレ */
+function rankUpSound(){[523,659,784,1046].forEach(function(f,i){tone(f,0.3,'triangle',0.06,i*0.11);});tone(1046,0.8,'sine',0.05,0.5);}
+/* ボタンを押した時の小さなカチッ音（ごく短く、音量は控えめ） */
+function tapTick(){tone(1900,0.025,'square',0.012,0);}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('button,.card,.slot'):null;
+  if(t&&!t.disabled)tapTick();
+},true);
 /* iPhone app: navigator.vibrate does nothing inside the native WebView, so use the Haptics plugin (hapt) */
 function buzz(ms){if(BF_APP){try{hapt('tap');}catch(e){}return;}try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var tts={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),voices:[]};
