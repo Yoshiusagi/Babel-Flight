@@ -21133,17 +21133,14 @@ function vibTestRun(){
   var I=function(st){return ['impact',{style:st}];};
   var V=function(ms){return ['vibrate',{duration:ms}];};
   var pats=[
-    {n:'強衝撃',c:[I('HEAVY').concat(0)]},
-    {n:'強衝撃3連',c:[I('HEAVY').concat(0),I('HEAVY').concat(130),I('HEAVY').concat(260)]},
-    {n:'中衝撃3連',c:[I('MEDIUM').concat(0),I('MEDIUM').concat(130),I('MEDIUM').concat(260)]},
-    {n:'弱衝撃3連',c:[I('LIGHT').concat(0),I('LIGHT').concat(130),I('LIGHT').concat(260)]},
-    {n:'選択3連',c:[['selectionChanged',{},0],['selectionChanged',{},130],['selectionChanged',{},260]]},
-    {n:'成功通知',c:[['notification',{type:'SUCCESS'},0]]},
-    {n:'失敗通知',c:[['notification',{type:'ERROR'},0]]},
-    {n:'長振動',c:[V(400).concat(0)]},
-    {n:'振動2回',c:[V(150).concat(0),V(150).concat(300)]},
-    {n:'振動3回',c:[V(150).concat(0),V(150).concat(300),V(150).concat(600)]},
-    {n:'振動ブブブ',c:[V(200).concat(0),V(200).concat(120),V(200).concat(240),V(200).concat(360)]}
+    {n:'2回・間隔短',c:[V(150).concat(0),V(150).concat(100)]},
+    {n:'2回・間隔長',c:[V(150).concat(0),V(150).concat(800)]},
+    {n:'3回・間隔短',c:[V(150).concat(0),V(150).concat(100),V(150).concat(200)]},
+    {n:'4回・間隔中',c:[V(150).concat(0),V(150).concat(300),V(150).concat(600),V(150).concat(900)]},
+    {n:'5回・間隔短',c:[V(150).concat(0),V(150).concat(150),V(150).concat(300),V(150).concat(450),V(150).concat(600)]},
+    {n:'6回・間隔長',c:[V(150).concat(0),V(150).concat(700),V(150).concat(1400),V(150).concat(2100),V(150).concat(2800),V(150).concat(3500)]},
+    {n:'ドン・ドン',c:[V(300).concat(0),V(300).concat(1000)]},
+    {n:'ドドン',c:[V(150).concat(0),V(150).concat(200),V(400).concat(600)]}
   ];
   var log=[];
   out.textContent='テスト中…';
