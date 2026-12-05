@@ -71,14 +71,33 @@ function vibTestRun(){
   var out=document.getElementById('vibTestOut');if(!out)return;
   var C=window.Capacitor;
   var info='ブリッジ:'+(C&&typeof C.nativePromise==='function'?'あり':'なし')+' / 振動設定:'+(devSet().vib?'ON':'OFF');
-  /* 3つの仕組みを順に試す: 衝撃(impact) / 通知(notification) / 長い振動(vibrate)。どれが体に届くかで原因が分かる */
-  var steps=[['impact',{style:'HEAVY'},'強衝撃'],['impact',{style:'MEDIUM'},'中衝撃'],['impact',{style:'LIGHT'},'弱衝撃'],['selectionChanged',{},'選択'],['notification',{type:'SUCCESS'},'成功通知'],['notification',{type:'ERROR'},'失敗通知'],['vibrate',{duration:100},'短振動'],['vibrate',{duration:400},'長振動'],['vibrate',{duration:1000},'超長振動']];
+  /* 試すパターン。[方式, 引数, 何ms後に鳴らすか] を並べたもの。1つずつ順に鳴らす */
+  var I=function(st){return ['impact',{style:st}];};
+  var V=function(ms){return ['vibrate',{duration:ms}];};
+  var pats=[
+    {n:'強衝撃',c:[I('HEAVY').concat(0)]},
+    {n:'強衝撃3連',c:[I('HEAVY').concat(0),I('HEAVY').concat(130),I('HEAVY').concat(260)]},
+    {n:'中衝撃3連',c:[I('MEDIUM').concat(0),I('MEDIUM').concat(130),I('MEDIUM').concat(260)]},
+    {n:'弱衝撃3連',c:[I('LIGHT').concat(0),I('LIGHT').concat(130),I('LIGHT').concat(260)]},
+    {n:'選択3連',c:[['selectionChanged',{},0],['selectionChanged',{},130],['selectionChanged',{},260]]},
+    {n:'成功通知',c:[['notification',{type:'SUCCESS'},0]]},
+    {n:'失敗通知',c:[['notification',{type:'ERROR'},0]]},
+    {n:'長振動',c:[V(400).concat(0)]},
+    {n:'振動2回',c:[V(150).concat(0),V(150).concat(300)]},
+    {n:'振動3回',c:[V(150).concat(0),V(150).concat(300),V(150).concat(600)]},
+    {n:'振動ブブブ',c:[V(200).concat(0),V(200).concat(120),V(200).concat(240),V(200).concat(360)]}
+  ];
   var log=[];
   out.textContent='テスト中…';
-  steps.reduce(function(p,st){
+  pats.reduce(function(p,pat){
     return p.then(function(){
-      return ownCall('Haptics',st[0],st[1]).then(function(){log.push(st[2]+'○');},function(e){log.push(st[2]+'×('+((e&&(e.message||e.errorMessage))||String(e))+')');})
-        .then(function(){return new Promise(function(r){setTimeout(r,1000);});});
+      var ok=true,err='';
+      var calls=pat.c.map(function(c){
+        return new Promise(function(res){setTimeout(res,c[2]);}).then(function(){
+          return ownCall('Haptics',c[0],c[1]).catch(function(e){ok=false;err=(e&&(e.message||e.errorMessage))||String(e);});
+        });
+      });
+      return Promise.all(calls).then(function(){log.push(pat.n+(ok?'○':'×('+err+')'));return new Promise(function(r){setTimeout(r,900);});});
     });
   },Promise.resolve()).then(function(){out.textContent=log.join(' ')+' ('+info+')';});
 }
