@@ -72,13 +72,13 @@ function vibTestRun(){
   var C=window.Capacitor;
   var info='ブリッジ:'+(C&&typeof C.nativePromise==='function'?'あり':'なし')+' / 振動設定:'+(devSet().vib?'ON':'OFF');
   /* 3つの仕組みを順に試す: 衝撃(impact) / 通知(notification) / 長い振動(vibrate)。どれが体に届くかで原因が分かる */
-  var steps=[['impact',{style:'HEAVY'},'衝撃'],['notification',{type:'SUCCESS'},'通知'],['vibrate',{duration:400},'長振動']];
+  var steps=[['impact',{style:'HEAVY'},'強衝撃'],['impact',{style:'MEDIUM'},'中衝撃'],['impact',{style:'LIGHT'},'弱衝撃'],['selectionChanged',{},'選択'],['notification',{type:'SUCCESS'},'成功通知'],['notification',{type:'ERROR'},'失敗通知'],['vibrate',{duration:100},'短振動'],['vibrate',{duration:400},'長振動'],['vibrate',{duration:1000},'超長振動']];
   var log=[];
   out.textContent='テスト中…';
   steps.reduce(function(p,st){
     return p.then(function(){
       return ownCall('Haptics',st[0],st[1]).then(function(){log.push(st[2]+'○');},function(e){log.push(st[2]+'×('+((e&&(e.message||e.errorMessage))||String(e))+')');})
-        .then(function(){return new Promise(function(r){setTimeout(r,700);});});
+        .then(function(){return new Promise(function(r){setTimeout(r,1000);});});
     });
   },Promise.resolve()).then(function(){out.textContent=log.join(' ')+' ('+info+')';});
 }
