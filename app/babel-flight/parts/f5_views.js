@@ -351,7 +351,7 @@ function tearMakeClone(stub){
 }
 function tearStart(band,cx){
   var stub=band.parentNode,sr=stub.getBoundingClientRect(),br=band.getBoundingClientRect();
-  TEAR.el=band;TEAR.stub=stub;TEAR.x0=cx;TEAR.dx=0;TEAR.done=false;
+  TEAR.el=band;TEAR.stub=stub;TEAR.x0=cx;TEAR.dx=0;TEAR.done=false;TEAR.snd=0;
   TEAR.bl=br.left;TEAR.bw=br.width||300;TEAR.sl=sr.left;TEAR.sw=sr.width||300;TEAR.sh=sr.height||100;
   /* もう破り始めていたら、その続きから。切れた紙はそのまま垂れて残っている */
   var T=stub._torn||tearMakeClone(stub);
@@ -506,6 +506,7 @@ function tearOff(){
   if(!st||!band)return;
   var uid=band.getAttribute('data-tear');
   if(typeof hapt==='function')hapt();
+  try{tearSound(0.4);}catch(e){}
   tearFall(cl,cl?cl.style.transform:'',['translateY(74px) rotate(-22deg)','translateY(520px) rotate(-24deg)']);
   tearFall(st,'translateY(0px) rotate(0deg)',['translateY(10px) rotate(5deg)','translateY(520px) rotate(14deg)']);
   setTimeout(function(){
@@ -537,6 +538,7 @@ document.addEventListener('touchmove',function(e){
     var cx=e.touches[0].clientX;
     TEAR.dx=Math.max(0,cx-TEAR.x0);
     var f=tearPaint(cx);
+    if(f-(TEAR.snd||0)>=0.06&&f<0.985){TEAR.snd=f;try{tearSound(0.12);}catch(e){}}
     if(f>=0.985){TEAR.done=true;tearOff();}
     return;
   }
