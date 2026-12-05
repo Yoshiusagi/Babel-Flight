@@ -36,25 +36,21 @@ try{VIB_WEB=!BF_APP&&typeof navigator.vibrate==='function'&&/Android/i.test(navi
    lists plugins the web page has registered, and this page never registers Haptics, so the old check
    (nat('Haptics')) was false and every buzz was silently skipped. */
 function vibOK(){return BF_APP?true:VIB_WEB;}
-function hapCall(method,arg){
-  return ownCall('Haptics',method,arg).catch(function(){return natCall('Haptics',method,arg);});
+/* iPhone: only the long system buzz (Haptics.vibrate) reaches the body on this phone. The tested rhythms:
+   1回=正解, 2回=不正解, 3回=連続正解(3問目以降), ブブブ(4回)=レッスン完了・ランクアップ。タップは無振動 */
+var HAP_PAT={ok:[[400,0]],ng:[[150,0],[150,100]],combo:[[150,0],[150,100],[150,200]],big:[[200,0],[200,120],[200,240],[200,360]]};
+function hapPat(kind){
+  var P=HAP_PAT[kind];if(!P)return;
+  P.forEach(function(p){setTimeout(function(){ownCall('Haptics','vibrate',{duration:p[0]}).catch(function(){});},p[1]);});
 }
 function hapt(kind){
   if(!vibOK()||!devSet().vib)return;
-  if(BF_APP){
-    var p;
-    if(kind==='ok')p=hapCall('notification',{type:'SUCCESS'});
-    else if(kind==='ng')p=hapCall('notification',{type:'ERROR'});
-    else if(kind==='big')p=hapCall('impact',{style:'HEAVY'});
-    else p=hapCall('impact',{style:'LIGHT'});
-    p.catch(function(){});
-    return;
-  }
+  if(BF_APP){hapPat(kind);return;}
   try{navigator.vibrate(kind==='ok'?18:kind==='ng'?[30,40,30]:kind==='big'?[20,40,70]:8);}catch(e){}
 }
 (function(){
   var g=fxGood,b=fxBad,c=confetti,t=tapTick;
-  fxGood=function(){hapt('ok');return g.apply(this,arguments);};
+  fxGood=function(){hapt(F&&F.combo>=2?'combo':'ok');return g.apply(this,arguments);};
   fxBad=function(){hapt('ng');return b.apply(this,arguments);};
   confetti=function(){hapt('big');return c.apply(this,arguments);};
   tapTick=function(){if(save.tap)hapt('tap');return t.apply(this,arguments);};
@@ -64,39 +60,7 @@ function vibRowHTML(){
   if(!vibOK())return '';
   var on=devSet().vib;
   return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>'+
-    '<button class="ghost" type="button" data-vib-test>テスト</button><span id="vibTestOut" style="font-size:12px;opacity:.75"></span></div>';
-}
-/* 振動テスト: 結果（成功か、どんなエラーか）を設定の行に出す。原因の切り分け用 */
-function vibTestRun(){
-  var out=document.getElementById('vibTestOut');if(!out)return;
-  var C=window.Capacitor;
-  var info='ブリッジ:'+(C&&typeof C.nativePromise==='function'?'あり':'なし')+' / 振動設定:'+(devSet().vib?'ON':'OFF');
-  /* 試すパターン。[方式, 引数, 何ms後に鳴らすか] を並べたもの。1つずつ順に鳴らす */
-  var I=function(st){return ['impact',{style:st}];};
-  var V=function(ms){return ['vibrate',{duration:ms}];};
-  var pats=[
-    {n:'2回・間隔短',c:[V(150).concat(0),V(150).concat(100)]},
-    {n:'2回・間隔長',c:[V(150).concat(0),V(150).concat(800)]},
-    {n:'3回・間隔短',c:[V(150).concat(0),V(150).concat(100),V(150).concat(200)]},
-    {n:'4回・間隔中',c:[V(150).concat(0),V(150).concat(300),V(150).concat(600),V(150).concat(900)]},
-    {n:'5回・間隔短',c:[V(150).concat(0),V(150).concat(150),V(150).concat(300),V(150).concat(450),V(150).concat(600)]},
-    {n:'6回・間隔長',c:[V(150).concat(0),V(150).concat(700),V(150).concat(1400),V(150).concat(2100),V(150).concat(2800),V(150).concat(3500)]},
-    {n:'ドン・ドン',c:[V(300).concat(0),V(300).concat(1000)]},
-    {n:'ドドン',c:[V(150).concat(0),V(150).concat(200),V(400).concat(600)]}
-  ];
-  var log=[];
-  out.textContent='テスト中…';
-  pats.reduce(function(p,pat){
-    return p.then(function(){
-      var ok=true,err='';
-      var calls=pat.c.map(function(c){
-        return new Promise(function(res){setTimeout(res,c[2]);}).then(function(){
-          return ownCall('Haptics',c[0],c[1]).catch(function(e){ok=false;err=(e&&(e.message||e.errorMessage))||String(e);});
-        });
-      });
-      return Promise.all(calls).then(function(){log.push(pat.n+(ok?'○':'×('+err+')'));return new Promise(function(r){setTimeout(r,900);});});
-    });
-  },Promise.resolve()).then(function(){out.textContent=log.join(' ')+' ('+info+')';});
+    '</div>';
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
@@ -354,7 +318,6 @@ if(BF_APP){
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-aic')){aiConsentDone(t.getAttribute('data-aic')==='yes');return;}
-  if(t.hasAttribute('data-vib-test')){vibTestRun();return;}
   if(t.hasAttribute('data-toggle-vib')){var d=devSet();d.vib=!d.vib;devPut(d);if(d.vib)hapt('tap');render();return;}
   if(t.hasAttribute('data-rem-toggle')){
     var r=devSet();

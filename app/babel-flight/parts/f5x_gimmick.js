@@ -328,8 +328,7 @@ function gimmickIslandDone(){
 }
 /* 正解: 連続正解は島の下に雲が流れる / 間違い: 島に「もう一回！」と出す */
 function gimmickIslandJudge(ok){
-  if(ok)vibeSeq(F&&F.combo>=3?[['tap',0],['tap',110]]:[['tap',0]]);
-  else vibeSeq([['ng',0]]);
+  /* 振動は fxGood / fxBad 側で鳴らす（二重にしない） */
   if(!ISL.on)return;
   if(ok){
     if(F&&F.combo>=3)gimmickIslandTrail();
@@ -448,7 +447,7 @@ function gimmickOnStart(){
 }
 /* レッスン完了（completeLesson の最初に呼ぶ） */
 function gimmickOnDone(L){
-  vibeSeq([['big',0],['ok',180]]);
+  vibeSeq([['big',0]]);
   if(gimmickOn('champagne')&&gimmickCab()==='suite')gimmickChampagne();
   if(gimmickOn('arrive'))gimmickShake();
   gimmickIslandDone();

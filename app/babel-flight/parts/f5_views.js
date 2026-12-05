@@ -505,7 +505,7 @@ function tearOff(){
   var st=TEAR.stub,cl=TEAR.clone,band=TEAR.el;
   if(!st||!band)return;
   var uid=band.getAttribute('data-tear');
-  if(typeof hapt==='function')hapt();
+  if(typeof hapt==='function')hapt('ok');
   try{tearSound(0.4);}catch(e){}
   tearFall(cl,cl?cl.style.transform:'',['translateY(74px) rotate(-22deg)','translateY(520px) rotate(-24deg)']);
   tearFall(st,'translateY(0px) rotate(0deg)',['translateY(10px) rotate(5deg)','translateY(520px) rotate(14deg)']);
