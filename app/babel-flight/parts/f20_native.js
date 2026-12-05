@@ -63,7 +63,16 @@ function hapt(kind){
 function vibRowHTML(){
   if(!vibOK())return '';
   var on=devSet().vib;
-  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button></div>';
+  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>'+
+    '<button class="ghost" type="button" data-vib-test>テスト</button><span id="vibTestOut" style="font-size:12px;opacity:.75"></span></div>';
+}
+/* 振動テスト: 結果（成功か、どんなエラーか）を設定の行に出す。原因の切り分け用 */
+function vibTestRun(){
+  var out=document.getElementById('vibTestOut');if(!out)return;
+  var C=window.Capacitor;
+  var info='ブリッジ:'+(C&&typeof C.nativePromise==='function'?'あり':'なし')+' / 振動設定:'+(devSet().vib?'ON':'OFF');
+  out.textContent='テスト中…';
+  ownCall('Haptics','impact',{style:'HEAVY'}).then(function(){out.textContent='送信OK ('+info+')';}).catch(function(e){out.textContent='失敗: '+((e&&(e.message||e.errorMessage||e.code))||String(e))+' ('+info+')';});
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
@@ -321,6 +330,7 @@ if(BF_APP){
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-aic')){aiConsentDone(t.getAttribute('data-aic')==='yes');return;}
+  if(t.hasAttribute('data-vib-test')){vibTestRun();return;}
   if(t.hasAttribute('data-toggle-vib')){var d=devSet();d.vib=!d.vib;devPut(d);if(d.vib)hapt('tap');render();return;}
   if(t.hasAttribute('data-rem-toggle')){
     var r=devSet();
