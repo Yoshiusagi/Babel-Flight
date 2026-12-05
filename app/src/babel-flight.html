@@ -21129,8 +21129,16 @@ function vibTestRun(){
   var out=document.getElementById('vibTestOut');if(!out)return;
   var C=window.Capacitor;
   var info='ブリッジ:'+(C&&typeof C.nativePromise==='function'?'あり':'なし')+' / 振動設定:'+(devSet().vib?'ON':'OFF');
+  /* 3つの仕組みを順に試す: 衝撃(impact) / 通知(notification) / 長い振動(vibrate)。どれが体に届くかで原因が分かる */
+  var steps=[['impact',{style:'HEAVY'},'衝撃'],['notification',{type:'SUCCESS'},'通知'],['vibrate',{duration:400},'長振動']];
+  var log=[];
   out.textContent='テスト中…';
-  ownCall('Haptics','impact',{style:'HEAVY'}).then(function(){out.textContent='送信OK ('+info+')';}).catch(function(e){out.textContent='失敗: '+((e&&(e.message||e.errorMessage||e.code))||String(e))+' ('+info+')';});
+  steps.reduce(function(p,st){
+    return p.then(function(){
+      return ownCall('Haptics',st[0],st[1]).then(function(){log.push(st[2]+'○');},function(e){log.push(st[2]+'×('+((e&&(e.message||e.errorMessage))||String(e))+')');})
+        .then(function(){return new Promise(function(r){setTimeout(r,700);});});
+    });
+  },Promise.resolve()).then(function(){out.textContent=log.join(' ')+' ('+info+')';});
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
