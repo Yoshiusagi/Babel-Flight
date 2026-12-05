@@ -322,9 +322,37 @@ function boardChime(){tone(1046,0.35,'sine',0.05,0);tone(784,0.6,'sine',0.05,0.2
 function rankUpSound(){[523,659,784,1046].forEach(function(f,i){tone(f,0.3,'triangle',0.06,i*0.11);});tone(1046,0.8,'sine',0.05,0.5);}
 /* ボタンを押した時の小さなカチッ音（ごく短く、音量は控えめ） */
 function tapTick(){tone(1900,0.025,'square',0.012,0);}
+/* ---- 場面ごとの音（質感を変えて聞き分けやすく） ---- */
+function noiseBurst(dur,type,freq,vol,delay){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+(delay||0);
+    s.buffer=b;f.type=type;f.frequency.value=freq;g.gain.value=vol;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+  }catch(e){}
+}
+/* 単語（問題）をめくる: 紙がシャッと滑る音 */
+function pageFlip(){noiseBurst(0.16,'bandpass',2600,0.22,0);}
+/* 録音の開始: 短いピッ */
+function recBeep(){tone(1400,0.08,'sine',0.05,0);}
+/* マイルがたまる: 小さなコイン音「チリン」が連続 */
+function coinSound(){[1319,1568,1976,2637].forEach(function(f,i){tone(f,0.16,'triangle',0.04,i*0.06);});}
+/* コンボの節目（5問目以降）: 上がっていくアルペジオ */
+function arpeggioUp(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.3,'sine',0.05,i*0.08);});}
+/* 日次目標の達成: ベルの「ピンポーン」（搭乗チャイムとは音色を変える） */
+function bellPingPong(){tone(1046,0.9,'triangle',0.06,0);tone(1318,1.2,'triangle',0.05,0.35);}
+/* レッスンへ入る: 扉が閉まるような金属のガチャッ */
+function doorClick(){noiseBurst(0.05,'highpass',3500,0.3,0);tone(1800,0.03,'square',0.03,0);}
+/* 復習に入る: やわらかい「ポン」 */
+function softPon(){tone(660,0.25,'sine',0.05,0,-80);}
+/* 読み込み失敗: 低い「ブー」 */
+function failBoo(){tone(160,0.5,'sawtooth',0.035,0,-30);tone(120,0.5,'sawtooth',0.035,0.15,-20);}
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('button,.card,.slot'):null;
   if(t&&!t.disabled)tapTick();
+  if(t&&t.getAttribute&&t.getAttribute('data-mode')==='review'&&!t.disabled){try{softPon();}catch(err){}}
 },true);
 /* iPhone app: navigator.vibrate does nothing inside the native WebView, so use the Haptics plugin (hapt) */
 function buzz(ms){if(BF_APP){try{hapt('tap');}catch(e){}return;}try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}

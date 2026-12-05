@@ -218,7 +218,7 @@ function pronListen(lang,onLive,done,state){
   };
   r.onerror=function(ev){end(null,(ev&&ev.error)||'error');};
   r.onend=function(){end(last[0]?last:null,'no-speech');};
-  try{r.start();if(state)state(true);}catch(e){end(null,'error');}
+  try{r.start();if(state)state(true);try{recBeep();}catch(e){}}catch(e){end(null,'error');}
 }
 
 (function(){

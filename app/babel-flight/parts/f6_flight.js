@@ -141,6 +141,7 @@ function showStep(){
   var q=F.queue[F.idx];
   if(!q){land();return;}
   F.cur=q;F.answered=false;F.build=null;F.peeked=false;F.hl=0;F.shownAt=performance.now();closeSheet();
+  try{if(typeof pageFlip==='function')pageFlip();}catch(e){}
   var d=dat(q.it),LG=LANGS[F.lang],box=$('q'),beg=showYomi(F.lang);
   updateProfile();
   var tag=newTag(q.it);

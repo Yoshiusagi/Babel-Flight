@@ -144,7 +144,7 @@ function kkStart(k,mode,si){
     KK.run={k:k,mode:mode,si:si,title:title,q:qs,i:0,corr:0,mist:0,ans:-1,wrong:[],retry:{}};
     view='kk';render();window.scrollTo(0,0);
   },function(){
-    $('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信を確かめて、もう一度試してください。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+    try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信を確かめて、もう一度試してください。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
   });
 }
 function kkRunHTML(){
@@ -230,7 +230,7 @@ function kkMockStart(k){
     }else d.s.forEach(function(st,si){kkShuffle(st[2].map(function(q,qi){return qi;})).forEach(function(qi){var q=kkQ(d,si,qi);q.sec=st[0];q.si=si;q.pt=1;qs.push(q);});});
     KK.mock={k:k,q:qs,a:qs.map(function(){return -1;}),i:0,end:Date.now()+sp.min*60000,t0:Date.now(),sp:sp,res:null,hid:0};
     kkMockKeep();kkMockTick();view='kkm';render();window.scrollTo(0,0);
-  },function(){$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
+  },function(){try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
 }
 function kkMockLeft(){var M=KK.mock;return M?Math.max(0,Math.round((M.end-(M.hid||Date.now()))/1000)):0;}
 function kkMockClock(){var s=kkMockLeft();return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
@@ -339,7 +339,7 @@ function kkMockResume(){
     KK.mock={k:v.k,q:qs,a:v.a.map(function(n,i){n=+n;return n>=0&&n<qs[i].opts.length?n:-1;}),i:Math.max(0,Math.min(qs.length-1,+v.i||0)),
       end:Date.now()+left,t0:Date.now()-(sp.min*60000-left),sp:sp,res:null,hid:0};
     kkMockKeep();kkMockTick();view='kkm';render();window.scrollTo(0,0);
-  },function(){$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信できるところで、もう一度ためしてください。途中の模試はそのまま残っています。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
+  },function(){try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信できるところで、もう一度ためしてください。途中の模試はそのまま残っています。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
 }
 function kkMockPause(){kkMockKeep();clearInterval(KK.tick);KK.mock=null;closeSheet();view='home';render();window.scrollTo(0,0);}
 /* the background: stop the clock, keep the mock; back: go on from there */

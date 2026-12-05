@@ -38,7 +38,7 @@ try{VIB_WEB=!BF_APP&&typeof navigator.vibrate==='function'&&/Android/i.test(navi
 function vibOK(){return BF_APP?true:VIB_WEB;}
 /* iPhone: only the long system buzz (Haptics.vibrate) reaches the body on this phone. The tested rhythms:
    1回=正解, 2回=不正解, 3回=連続正解(3問目以降), ブブブ(4回)=レッスン完了・ランクアップ。タップは無振動 */
-var HAP_PAT={ok:[[400,0]],ng:[[150,0],[150,100]],combo:[[150,0],[150,100],[150,200]],big:[[200,0],[200,120],[200,240],[200,360]]};
+var HAP_PAT={ok:[[400,0]],ng:[[150,0],[150,100]],combo:[[150,0],[150,100],[150,200]],big:[[200,0],[200,120],[200,240],[200,360]],goal:[[300,0],[300,1000]]};
 function hapPat(kind){
   var P=HAP_PAT[kind];if(!P)return;
   P.forEach(function(p){setTimeout(function(){ownCall('Haptics','vibrate',{duration:p[0]}).catch(function(){});},p[1]);});
