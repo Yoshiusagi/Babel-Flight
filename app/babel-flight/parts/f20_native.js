@@ -60,7 +60,17 @@ function vibRowHTML(){
   if(!vibOK())return '';
   var on=devSet().vib;
   return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>'+
-    '</div>';
+    '<button class="ghost" type="button" data-vib-short>短振動テスト</button><span id="vibShortOut" style="font-size:12px;opacity:.75"></span></div>';
+}
+/* 一時的なテスト: 短い振動（50ms・150ms・300ms）が、長さの違いとして体で感じられるか。iOSが長さを無視するかもわかる */
+function vibShortRun(){
+  var out=document.getElementById('vibShortOut');if(!out)return;
+  var ds=[50,150,300],log=[];
+  out.textContent='テスト中…';
+  ds.forEach(function(d,i){setTimeout(function(){
+    ownCall('Haptics','vibrate',{duration:d}).then(function(){log.push(d+'ms○');},function(e){log.push(d+'ms×('+((e&&(e.message||e.errorMessage))||String(e))+')');});
+    if(i===ds.length-1)setTimeout(function(){out.textContent=log.join(' ');},400);
+  },i*1200);});
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
@@ -318,6 +328,7 @@ if(BF_APP){
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-aic')){aiConsentDone(t.getAttribute('data-aic')==='yes');return;}
+  if(t.hasAttribute('data-vib-short')){vibShortRun();return;}
   if(t.hasAttribute('data-toggle-vib')){var d=devSet();d.vib=!d.vib;devPut(d);if(d.vib)hapt('tap');render();return;}
   if(t.hasAttribute('data-rem-toggle')){
     var r=devSet();
