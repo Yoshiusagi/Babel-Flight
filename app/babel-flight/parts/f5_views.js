@@ -241,18 +241,19 @@ function render(){
   if(typeof applyEnVar==='function')applyEnVar();
   var main=$('main'),L=save.lang;
   rootEl.style.setProperty('--lc','var(--c-'+(view==='onboard'&&obDraft?obDraft.lang:L)+')');
-  var showTabs=(view==='home'||view==='review'||view==='record');
+  var showTabs=(view==='home'||view==='review'||view==='record'||view==='profile');
   $('tabs').hidden=!showTabs;
   if(view==='home')main.innerHTML=homeHTML();
   else if(view==='review')main.innerHTML=reviewHTML();
   else if(view==='record')main.innerHTML=recordHTML();
+  else if(view==='profile')main.innerHTML=profileHTML();
   else if(view==='picker')main.innerHTML=pickerHTML();
   else if(view==='onboard')main.innerHTML=onboardHTML();
   else if(view==='tune')main.innerHTML=tuneHTML();
   else if(view==='atc')main.innerHTML=atcHTML();
   else if(view==='scene')main.innerHTML=sceneHTML();
   else if(view==='role'&&typeof roleHTML==='function')main.innerHTML=roleHTML();
-  var TABS=['home','review','record'],pi=TABS.indexOf(PREVVIEW),nx=TABS.indexOf(view),cls='enter';
+  var TABS=['home','review','record','profile'],pi=TABS.indexOf(PREVVIEW),nx=TABS.indexOf(view),cls='enter';
   if(pi>=0&&nx>=0&&pi!==nx)cls=nx>pi?'enter-r':'enter-l';
   /* a mode change on home: the screen itself does not slide or fade (that was the stutter); the mode bar and the map carry the motion */
   else if(HOME_ANIM==='mode')cls='';

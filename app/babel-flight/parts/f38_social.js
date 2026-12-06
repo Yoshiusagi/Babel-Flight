@@ -40,6 +40,7 @@ function socLoad(){
 function socRefresh(){
   if(document.querySelector('#sheetHost .soc-sheet'))socAddSheet();
   if(view==='record'){var y=window.scrollY;render();window.scrollTo(0,y);}
+  if(view==='profile')render();
 }
 function socAv(id){return '<span class="fam-av" aria-hidden="true">'+avatarHTML(id||'plane')+'</span>';}
 /* the profile as a boarding pass: 夢 / 学習言語 / 目標 / 連続 / ランク */

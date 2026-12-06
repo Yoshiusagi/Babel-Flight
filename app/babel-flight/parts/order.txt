@@ -25,6 +25,7 @@ f35_css.html
 f36_css.html
 f37_css.html
 f38_css.html
+f39_profile_css.html
 f39_css.html
 f40_css.html
 f43_css.html
@@ -122,6 +123,7 @@ f35_family.js
 f36_offline.js
 f37_common.js
 f38_social.js
+f39_profile.js
 f39_special.js
 f40_coop.js
 f41_jobday.js

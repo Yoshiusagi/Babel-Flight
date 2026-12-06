@@ -1,0 +1,30 @@
+<style>
+/* ---- プロフィール (f39_profile.js) ---- */
+.pf-pass{position:relative;display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--surface2);border:1.5px solid var(--line);overflow:hidden;min-width:0}
+.pf-pass-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-rank{font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--signal);color:#22201b}
+.pf-who{display:flex;align-items:center;gap:14px;min-width:0}
+.pf-av{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center}
+.pf-av svg,.pf-av .pfp{width:100%;height:100%;font-size:44px}
+.pf-name{font-size:22px;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.pf-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.pf-code{font-family:"B612 Mono",ui-monospace,monospace;font-size:26px;font-weight:700;letter-spacing:.08em}
+.pf-line{border-top:2px dashed var(--line)}
+.pf-dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.pf-dl>div{min-width:0}
+.pf-dl dt{font-size:11px;opacity:.7}
+.pf-dl dd{margin:0;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.pf-tear{border-top:2px dashed var(--line);margin:2px -18px 0}
+.pf-stub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pf-stamps{display:flex;gap:6px;flex-wrap:wrap}
+.pf-stamp{font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;border:1.5px solid var(--line);opacity:.4}
+.pf-stamp.on{opacity:1;border-color:#b88a00;color:#b88a00}
+.pf-edit,.pf-vis,.pf-res,.pf-fr{min-width:0}
+.pf-edit input{width:100%;box-sizing:border-box}
+.pf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-kpi{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--surface2);min-width:0}
+.pf-kpi b{font-size:18px;overflow-wrap:anywhere}
+.pf-fr-n{margin:0;font-size:22px}
+.pf-fr-n small{font-size:13px;opacity:.7}
+@media (max-width:360px){.pf-dl{grid-template-columns:1fr}.pf-kpis{grid-template-columns:1fr}}
+</style>
