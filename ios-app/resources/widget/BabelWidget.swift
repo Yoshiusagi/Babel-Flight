@@ -478,28 +478,33 @@ struct SummaryView: View {
     }
 }
 
-struct BabelWidget: Widget {
+// The widget on iOS 17 and later: the ticket fills the widget, with no system margin around it.
+@available(iOS 17.0, *)
+struct BabelWidgetEdge: Widget {
     let kind = "BabelWidget"
 
     var body: some WidgetConfiguration {
-        // A statement first, so the branches below are built as widget configurations, not as one expression.
-        let description = "連続日数・ランク・次の目的地"
-        if #available(iOS 17.0, *) {
-            StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
-                SummaryView(entry: entry)
-            }
-            .configurationDisplayName("Babel Flight")
-            .description(description)
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
-            .contentMarginsDisabled()
-        } else {
-            StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
-                SummaryView(entry: entry)
-            }
-            .configurationDisplayName("Babel Flight")
-            .description(description)
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
+            SummaryView(entry: entry)
         }
+        .configurationDisplayName("Babel Flight")
+        .description("連続日数・ランク・次の目的地")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
+    }
+}
+
+// The same widget on earlier iOS versions, with the system margin.
+struct BabelWidgetFramed: Widget {
+    let kind = "BabelWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
+            SummaryView(entry: entry)
+        }
+        .configurationDisplayName("Babel Flight")
+        .description("連続日数・ランク・次の目的地")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
 
@@ -507,7 +512,11 @@ struct BabelWidget: Widget {
 @main
 struct BabelWidgetBundle: WidgetBundle {
     var body: some Widget {
-        BabelWidget()
+        if #available(iOS 17.0, *) {
+            BabelWidgetEdge()
+        } else {
+            BabelWidgetFramed()
+        }
         BabelLiveActivity()
     }
 }
