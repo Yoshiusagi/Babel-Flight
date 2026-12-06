@@ -205,7 +205,7 @@ struct ProgressRing: View {
     }
 }
 
-// The small widget: the streak, the rank, and the next destination on the stub.
+// The small widget: the streak and the rank on the pass, the next destination on the stub below the tear line.
 struct SmallTicket: View {
     @Environment(\.colorScheme) private var scheme
     let e: SummaryEntry
@@ -213,67 +213,71 @@ struct SmallTicket: View {
     var body: some View {
         let c = TicketColors.forScheme(scheme)
         GeometryReader { g in
-            let splitY = g.size.height - 62
+            let stubH: CGFloat = 66
+            let splitY = g.size.height - stubH
             ZStack {
                 c.paper
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Text("搭乗券")
-                            .font(.system(size: 10, weight: .heavy))
-                            .tracking(1)
-                            .foregroundColor(c.muted)
-                        Spacer()
-                        RankPlate(text: e.rank, c: c)
-                    }
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text("\(e.streak)")
-                            .font(.system(size: 46, weight: .heavy, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundColor(c.ink)
-                        Text("日連続")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(c.ink)
-                    }
-                    .padding(.top, 6)
-                    MilesBar(fraction: e.rankFraction, c: c)
+                VStack(spacing: 0) {
+                    // The pass: fixed height above the tear line, so nothing reaches the stub.
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 8) {
+                            Text("搭乗券")
+                                .font(.system(size: 10, weight: .heavy))
+                                .tracking(1)
+                                .foregroundColor(c.muted)
+                            Spacer(minLength: 0)
+                            Image(systemName: "airplane")
+                                .resizable()
+                                .scaledToFit()
+                                .foregroundColor(babelYellow)
+                                .frame(width: 16, height: 16)
+                            RankPlate(text: e.rank, c: c)
+                        }
+                        HStack(alignment: .firstTextBaseline, spacing: 3) {
+                            Text("\(e.streak)")
+                                .font(.system(size: 38, weight: .heavy, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundColor(c.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            Text("日連続")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(c.ink)
+                        }
                         .padding(.top, 4)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 14)
-                .padding(.top, 14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        MilesBar(fraction: e.rankFraction, c: c)
+                            .padding(.top, 6)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.top, 12)
+                    .frame(height: splitY, alignment: .topLeading)
 
-                Image(systemName: "airplane")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundColor(babelYellow)
-                    .frame(width: 24, height: 24)
-                    .position(x: g.size.width - 28, y: 52)
-
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
+                    // The stub: the destination and the goal, fixed height below the tear line.
+                    VStack(alignment: .leading, spacing: 5) {
                         Text("次の目的地")
                             .font(.system(size: 9, weight: .heavy))
                             .tracking(1)
                             .foregroundColor(c.muted)
-                        Spacer()
                         Text(e.dest.isEmpty ? "Babel Flight" : e.dest)
                             .font(.system(size: 15, weight: .heavy))
                             .foregroundColor(c.ink)
                             .lineLimit(1)
-                    }
-                    HStack(spacing: 4) {
-                        ForEach(0..<max(1, e.goal), id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 3)
-                                .fill(i < e.done ? babelYellow : c.rule)
-                                .frame(height: 7)
+                            .minimumScaleFactor(0.6)
+                        HStack(spacing: 4) {
+                            ForEach(0..<max(1, e.goal), id: \.self) { i in
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(i < e.done ? babelYellow : c.rule)
+                                    .frame(height: 6)
+                            }
                         }
+                        .padding(.top, 2)
+                        Spacer(minLength: 0)
                     }
-                    .padding(.top, 8)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 10)
+                    .frame(height: stubH, alignment: .topLeading)
                 }
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.bottom, 10)
 
                 TearLine(from: CGPoint(x: 14, y: splitY), to: CGPoint(x: g.size.width - 14, y: splitY), c: c)
 
@@ -314,15 +318,11 @@ struct MediumTicket: View {
                             Spacer()
                             RankPlate(text: e.rank, c: c)
                         }
+                        // The route line is HND and the plane only; the destination gets a full-width line below it.
                         HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("HND")
-                                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                    .foregroundColor(c.ink)
-                                Text("東京")
-                                    .font(.system(size: 10))
-                                    .foregroundColor(c.muted)
-                            }
+                            Text("HND")
+                                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                .foregroundColor(c.ink)
                             ZStack {
                                 Capsule().fill(c.rule).frame(height: 2)
                                 Image(systemName: "airplane")
@@ -332,17 +332,20 @@ struct MediumTicket: View {
                                     .frame(width: 20, height: 20)
                             }
                             .frame(maxWidth: .infinity)
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(e.dest.isEmpty ? "—" : e.dest)
-                                    .font(.system(size: 17, weight: .heavy))
-                                    .foregroundColor(c.ink)
-                                    .lineLimit(1)
-                                Text("目的地")
-                                    .font(.system(size: 10))
-                                    .foregroundColor(c.muted)
-                            }
                         }
-                        .padding(.top, 12)
+                        .padding(.top, 6)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("目的地")
+                                .font(.system(size: 9, weight: .heavy))
+                                .tracking(1)
+                                .foregroundColor(c.muted)
+                            Text(e.dest.isEmpty ? "—" : e.dest)
+                                .font(.system(size: 17, weight: .heavy))
+                                .foregroundColor(c.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                        .padding(.top, 6)
                         HStack(spacing: 8) {
                             MilesBar(fraction: e.rankFraction, c: c)
                             Text(e.milesTo > 0 ? "あと\(e.milesLeft)マイル" : "最高ランク")
@@ -351,16 +354,16 @@ struct MediumTicket: View {
                                 .lineLimit(1)
                                 .fixedSize()
                         }
-                        .padding(.top, 12)
+                        .padding(.top, 8)
                         Spacer(minLength: 0)
                         HStack(alignment: .bottom) {
-                            HStack(spacing: 18) {
+                            HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text("連続")
                                         .font(.system(size: 9, weight: .heavy))
                                         .foregroundColor(c.muted)
                                     Text("\(e.streak)日")
-                                        .font(.system(size: 15, weight: .heavy))
+                                        .font(.system(size: 14, weight: .heavy))
                                         .monospacedDigit()
                                         .foregroundColor(c.ink)
                                 }
@@ -369,7 +372,7 @@ struct MediumTicket: View {
                                         .font(.system(size: 9, weight: .heavy))
                                         .foregroundColor(c.muted)
                                     Text("\(e.reviews)フレーズ")
-                                        .font(.system(size: 15, weight: .heavy))
+                                        .font(.system(size: 14, weight: .heavy))
                                         .monospacedDigit()
                                         .foregroundColor(c.ink)
                                 }
@@ -384,7 +387,7 @@ struct MediumTicket: View {
                     }
                     .padding(.leading, 18)
                     .padding(.trailing, 14)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 12)
                     .frame(width: splitX)
 
                     // The stub
