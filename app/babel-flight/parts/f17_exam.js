@@ -2520,7 +2520,7 @@ function examTier(uid){var b=XBANK[XBANK_OF[uid]];return b?b.tier:2;}
 /* 目標: pick an exam, then the level or score you are aiming for. [label, bank] (bank null = not made yet) */
 var XGOALS={
  en:[{key:'eiken',title:'英検',pre:'英検',sub:'目標の級',goals:[['5級','ek5'],['4級','ek4'],['3級','ek3'],['準2級','ekp2'],['準2級プラス','ekp2p'],['2級','ek2'],['準1級','ekp1'],['1級','ek1']]},
-     {key:'toeic',title:'TOEIC L&R',pre:'TOEIC ',sub:'目標スコア(990点満点)',goals:[['400点','toeic'],['500点','toeic'],['600点','toeic'],['700点','toeic'],['800点','toeic'],['900点','toeic']]},
+     {key:'toeic',title:'TOEIC L&R',pre:'TOEIC ',sub:'目標スコア(990点満点)',goals:[['400点','toeicl'],['500点','toeicl'],['600点','toeicl'],['700点','toeicl'],['800点','toeicl'],['900点','toeicl']]},
      {key:'ielts',title:'IELTS',pre:'IELTS ',sub:'目標バンド(9.0満点)',goals:[['4.0','ielts'],['5.0','ielts'],['5.5','ielts'],['6.0','ielts'],['6.5','ielts'],['7.0','ielts']]},
      {key:'toefl',title:'TOEFL iBT',pre:'TOEFL ',sub:'目標スコア(2026年からの1〜6のスコア)',goals:[['3.5','toefl'],['4.0','toefl'],['4.5','toefl'],['5.0','toefl'],['5.5','toefl']]},
      {key:'icao',title:'航空英語(ICAO)',pre:'ICAO ',sub:'パイロット・管制官に必要なのはレベル4以上',goals:[['レベル4','icao'],['レベル5','icao'],['レベル6','icao']]}],
