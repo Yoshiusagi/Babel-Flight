@@ -21,7 +21,7 @@
 //   POST /api/social/coop-tick            (one finished lesson, while flying together)
 //   POST /api/social/profile { prof, lang, goal, streak, rk, vis }   (プロフィール: the fields, and 公開 (1) or 非公開 (0))
 //
-// プロフィール: the future job (a fixed id), the study language (a code), the daily goal, the streak and the rank.
+// プロフィール: the future job (a fixed id), the study language (a code), the goal (the exam target's name, or the daily goal), the streak and the rank.
 // Friends always see it. 非公開 (vis 0): a stranger who opens it by friend code sees only the name and icon.
 // 公開 (vis 1): a stranger who opens it sees all of it. No free text, so there is nothing to moderate.
 //
@@ -82,14 +82,15 @@ async function myCode(db: D1Database, uid: string): Promise<string> {
 }
 
 /* ---------------- プロフィール ---------------- */
-type Profile = { prof: string; lang: string; goal: number; streak: number; rk: number; vis: number };
-const NO_PROFILE: Profile = { prof: "", lang: "", goal: 0, streak: 0, rk: 0, vis: 0 };
+type Profile = { prof: string; lang: string; target: string; goal: number; streak: number; rk: number; vis: number };
+const NO_PROFILE: Profile = { prof: "", lang: "", target: "", goal: 0, streak: 0, rk: 0, vis: 0 };
 
 function cleanProfile(body: Row | null): Profile {
   const pick = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : "");
   return {
     prof: pick(body?.prof, /^[a-z]{1,12}$/),
     lang: pick(body?.lang, /^[a-z]{2,3}$/),
+    target: pick(body?.target, /^[\p{L}\p{N} .+\-]{0,24}$/u),
     goal: Math.max(0, Math.min(PROFILE.MAX_GOAL, Math.floor(num(body?.goal)))),
     streak: Math.max(0, Math.min(PROFILE.MAX_STREAK, Math.floor(num(body?.streak)))),
     rk: Math.max(0, Math.min(PROFILE.MAX_RANK, Math.floor(num(body?.rk)))),
@@ -99,11 +100,12 @@ function cleanProfile(body: Row | null): Profile {
 /** the profile of an account; empty until the table's migration has run */
 async function profileOf(db: D1Database, uid: string): Promise<Profile> {
   try {
-    const r = await db.prepare("SELECT prof, lang, goal, streak, rk, vis FROM bf_profile WHERE uid = ?").bind(uid).first<Row>();
+    const r = await db.prepare("SELECT prof, lang, target, goal, streak, rk, vis FROM bf_profile WHERE uid = ?").bind(uid).first<Row>();
     if (!r) return NO_PROFILE;
     return {
       prof: typeof r.prof === "string" ? r.prof : "",
       lang: typeof r.lang === "string" ? r.lang : "",
+      target: typeof r.target === "string" ? r.target : "",
       goal: num(r.goal),
       streak: num(r.streak),
       rk: num(r.rk),
@@ -115,7 +117,7 @@ async function profileOf(db: D1Database, uid: string): Promise<Profile> {
 }
 /** what a friend or a stranger may see (no vis) */
 function shownProfile(p: Profile): Omit<Profile, "vis"> {
-  return { prof: p.prof, lang: p.lang, goal: p.goal, streak: p.streak, rk: p.rk };
+  return { prof: p.prof, lang: p.lang, target: p.target, goal: p.goal, streak: p.streak, rk: p.rk };
 }
 
 async function rankRow(db: D1Database, uid: string): Promise<Row | null> {
@@ -308,11 +310,11 @@ async function handleProfile(db: D1Database, uid: string, body: Row | null): Pro
   const p = cleanProfile(body);
   await db
     .prepare(
-      "INSERT INTO bf_profile (uid, prof, lang, goal, streak, rk, vis, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
-        "ON CONFLICT(uid) DO UPDATE SET prof = excluded.prof, lang = excluded.lang, goal = excluded.goal, " +
+      "INSERT INTO bf_profile (uid, prof, lang, target, goal, streak, rk, vis, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(uid) DO UPDATE SET prof = excluded.prof, lang = excluded.lang, target = excluded.target, goal = excluded.goal, " +
         "streak = excluded.streak, rk = excluded.rk, vis = excluded.vis, updated_at = excluded.updated_at",
     )
-    .bind(uid, p.prof, p.lang, p.goal, p.streak, p.rk, p.vis, Date.now())
+    .bind(uid, p.prof, p.lang, p.target, p.goal, p.streak, p.rk, p.vis, Date.now())
     .run();
   return json({ ok: true, profile: p });
 }

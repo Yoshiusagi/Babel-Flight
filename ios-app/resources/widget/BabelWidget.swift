@@ -235,7 +235,7 @@ struct SmallTicket: View {
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
                             Text("\(e.streak)")
-                                .font(.system(size: 38, weight: .heavy, design: .rounded))
+                                .font(.system(size: 40, weight: .heavy, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundColor(c.ink)
                                 .lineLimit(1)
@@ -290,7 +290,7 @@ struct SmallTicket: View {
                     .blendMode(.destinationOut)
             }
             .compositingGroup()
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .ticketClip()
         }
     }
 }
@@ -413,7 +413,19 @@ struct MediumTicket: View {
                     .blendMode(.destinationOut)
             }
             .compositingGroup()
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .ticketClip()
+        }
+    }
+}
+
+// The ticket fills the widget, so it takes the widget's own corners on iOS 17 and later.
+extension View {
+    @ViewBuilder
+    func ticketClip() -> some View {
+        if #available(iOS 17.0, *) {
+            self.clipShape(ContainerRelativeShape())
+        } else {
+            self.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 }
@@ -447,6 +459,7 @@ struct SummaryView: View {
                 Text("\(entry.done)")
             }
             .gaugeStyle(.accessoryCircularCapacity)
+            .padding(4)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
                 Text("Babel Flight").font(.headline)
@@ -455,6 +468,8 @@ struct SummaryView: View {
                     Text("→ \(entry.dest)").font(.caption2)
                 }
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
         case .systemMedium:
             MediumTicket(e: entry).ticketContainer()
         default:
@@ -467,6 +482,14 @@ struct BabelWidget: Widget {
     let kind = "BabelWidget"
 
     var body: some WidgetConfiguration {
+        if #available(iOS 17.0, *) {
+            configuration.contentMarginsDisabled()
+        } else {
+            configuration
+        }
+    }
+
+    private var configuration: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
             SummaryView(entry: entry)
         }

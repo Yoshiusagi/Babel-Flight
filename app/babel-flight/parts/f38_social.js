@@ -15,7 +15,8 @@ function socErr(e){
 function socCall(m,p,b){return acctApi(m,p,b).then(function(j){if(!j||!j.ok)throw j||{};return j;});}
 /* プロフィール: the future job, the study language, the daily goal, the streak and the rank. 公開 (save.profVis 1) shows them to anyone who opens it. */
 function socMyProfile(){
-  return {prof:save.prof||'',lang:save.lang||'',goal:save.goal||0,streak:streakNow()||0,rk:statusIdx(),vis:save.profVis===1?1:0};
+  var t=null;try{t=examTarget(save.lang);}catch(e){}
+  return {prof:save.prof||'',lang:save.lang||'',target:t?t.name:'',goal:save.goal||0,streak:streakNow()||0,rk:statusIdx(),vis:save.profVis===1?1:0};
 }
 function socProfSend(){
   if(!ACCT.me)return;
@@ -49,7 +50,7 @@ function socProfCardHTML(p,name,icon){
     '<dl class="soc-tk-dl">'+
     '<div><dt>将来の夢</dt><dd>'+esc(pr?pr.jp:'未設定')+'</dd></div>'+
     '<div><dt>学習言語</dt><dd>'+esc(lg?lg.name:'未設定')+'</dd></div>'+
-    '<div><dt>目標</dt><dd>'+(p.goal?'1日'+p.goal+'レッスン':'未設定')+'</dd></div>'+
+    '<div><dt>目標</dt><dd>'+esc(p.target||(p.goal?'1日'+p.goal+'レッスン':'未設定'))+'</dd></div>'+
     '<div><dt>連続</dt><dd class="mono">'+(p.streak||0)+'日</dd></div>'+
     '</dl></div>';
 }
