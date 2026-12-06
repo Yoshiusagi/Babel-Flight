@@ -478,7 +478,7 @@ struct SummaryView: View {
     }
 }
 
-// The widget on iOS 17 and later: the ticket fills the widget, with no system margin around it.
+// The home-screen widget: the ticket fills the widget, with no system margin around it.
 @available(iOS 17.0, *)
 struct BabelWidgetEdge: Widget {
     let kind = "BabelWidget"
@@ -494,29 +494,13 @@ struct BabelWidgetEdge: Widget {
     }
 }
 
-// The same widget on earlier iOS versions, with the system margin.
-struct BabelWidgetFramed: Widget {
-    let kind = "BabelWidget"
-
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
-            SummaryView(entry: entry)
-        }
-        .configurationDisplayName("Babel Flight")
-        .description("連続日数・ランク・次の目的地")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
-    }
-}
-
 // The widget bundle: the home-screen widget, and the Dynamic Island / Lock Screen card during a lesson.
+// The bundle needs iOS 17 for the widget's full-size ticket, so it is iOS 17 and later as a whole.
+@available(iOS 17.0, *)
 @main
 struct BabelWidgetBundle: WidgetBundle {
     var body: some Widget {
-        if #available(iOS 17.0, *) {
-            BabelWidgetEdge()
-        } else {
-            BabelWidgetFramed()
-        }
+        BabelWidgetEdge()
         BabelLiveActivity()
     }
 }
