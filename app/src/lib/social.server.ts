@@ -19,6 +19,11 @@
 //   POST /api/social/coop-start { id }   (共同フライト: ask a friend / accept their invite)
 //   POST /api/social/coop-leave
 //   POST /api/social/coop-tick            (one finished lesson, while flying together)
+//   POST /api/social/profile { prof, lang, goal, streak, rk, vis }   (プロフィール: the fields, and 公開 (1) or 非公開 (0))
+//
+// プロフィール: the future job (a fixed id), the study language (a code), the daily goal, the streak and the rank.
+// Friends always see it. 非公開 (vis 0): a stranger who opens it by friend code sees only the name and icon.
+// 公開 (vis 1): a stranger who opens it sees all of it. No free text, so there is nothing to moderate.
 //
 // 共同フライト: two friends share one weekly goal (COOP.GOAL lessons together, Monday to Sunday in Japan time).
 // Each person's row says who they want to fly with; it is "together" only when both rows point at each other, so
@@ -32,6 +37,7 @@ import { isSameOrigin, json, num, readJsonBody, sha256Hex, type Row } from "./ht
 
 export const SOCIAL = { MAX_FRIENDS: 30, ADDS_PER_DAY: 15, MILES_PER_POST: 400, MILES_PER_DAY: 3000, MIN_GAP_MS: 20_000 } as const;
 export const COOP = { GOAL: 14, PER_DAY: 6 } as const;
+export const PROFILE = { MAX_GOAL: 10, MAX_STREAK: 9999, MAX_RANK: 5 } as const;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JST_MS = 9 * 3_600_000;
 
@@ -75,6 +81,43 @@ async function myCode(db: D1Database, uid: string): Promise<string> {
   throw new Error("code");
 }
 
+/* ---------------- プロフィール ---------------- */
+type Profile = { prof: string; lang: string; goal: number; streak: number; rk: number; vis: number };
+const NO_PROFILE: Profile = { prof: "", lang: "", goal: 0, streak: 0, rk: 0, vis: 0 };
+
+function cleanProfile(body: Row | null): Profile {
+  const pick = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : "");
+  return {
+    prof: pick(body?.prof, /^[a-z]{1,12}$/),
+    lang: pick(body?.lang, /^[a-z]{2,3}$/),
+    goal: Math.max(0, Math.min(PROFILE.MAX_GOAL, Math.floor(num(body?.goal)))),
+    streak: Math.max(0, Math.min(PROFILE.MAX_STREAK, Math.floor(num(body?.streak)))),
+    rk: Math.max(0, Math.min(PROFILE.MAX_RANK, Math.floor(num(body?.rk)))),
+    vis: body?.vis === 1 || body?.vis === true ? 1 : 0,
+  };
+}
+/** the profile of an account; empty until the table's migration has run */
+async function profileOf(db: D1Database, uid: string): Promise<Profile> {
+  try {
+    const r = await db.prepare("SELECT prof, lang, goal, streak, rk, vis FROM bf_profile WHERE uid = ?").bind(uid).first<Row>();
+    if (!r) return NO_PROFILE;
+    return {
+      prof: typeof r.prof === "string" ? r.prof : "",
+      lang: typeof r.lang === "string" ? r.lang : "",
+      goal: num(r.goal),
+      streak: num(r.streak),
+      rk: num(r.rk),
+      vis: num(r.vis) === 1 ? 1 : 0,
+    };
+  } catch {
+    return NO_PROFILE;
+  }
+}
+/** what a friend or a stranger may see (no vis) */
+function shownProfile(p: Profile): Omit<Profile, "vis"> {
+  return { prof: p.prof, lang: p.lang, goal: p.goal, streak: p.streak, rk: p.rk };
+}
+
 async function rankRow(db: D1Database, uid: string): Promise<Row | null> {
   return await db.prepare("SELECT * FROM bf_rank WHERE uid = ?").bind(uid).first<Row>();
 }
@@ -102,6 +145,7 @@ async function handleGet(db: D1Database, uid: string): Promise<Response> {
     rows.map(async (r) => {
       const fOn = num(r.rank_on) === 1;
       return {
+        uid: String(r.uid),
         id: await fid(String(r.uid)),
         name: typeof r.name === "string" ? r.name : "",
         icon: typeof r.icon === "string" ? r.icon : "",
@@ -122,7 +166,19 @@ async function handleGet(db: D1Database, uid: string): Promise<Response> {
   } catch {
     /* bf_coop is missing until its migration runs */
   }
-  return json({ ok: true, code, on, week, max: SOCIAL.MAX_FRIENDS, ...(coop ? { coop } : {}), friends: friends.map(({ on: _o, ...f }) => f), ...(board ? { board } : {}) });
+  const profiles = await Promise.all(friends.map((f) => profileOf(db, f.uid)));
+  const mine = await profileOf(db, uid);
+  return json({
+    ok: true,
+    code,
+    on,
+    week,
+    max: SOCIAL.MAX_FRIENDS,
+    profile: mine,
+    ...(coop ? { coop } : {}),
+    friends: friends.map(({ on: _o, uid: _u, ...f }, i) => ({ ...f, profile: shownProfile(profiles[i]) })),
+    ...(board ? { board } : {}),
+  });
 }
 
 function cleanName(v: unknown): string {
@@ -186,7 +242,15 @@ async function handlePeek(db: D1Database, uid: string, body: Row | null): Promis
   const other = await checkCode(db, uid, body?.code);
   if (other instanceof Response) return other;
   const p = await profile(db, other);
-  return json({ ok: true, friend: { name: p.name, icon: p.icon } });
+  const theirs = await profileOf(db, other);
+  return json({
+    ok: true,
+    friend: {
+      name: p.name,
+      icon: p.icon,
+      ...(theirs.vis === 1 ? { profile: shownProfile(theirs) } : { private: true }),
+    },
+  });
 }
 
 async function handleAdd(db: D1Database, uid: string, body: Row | null): Promise<Response> {
@@ -238,6 +302,19 @@ async function handleRemove(db: D1Database, uid: string, body: Row | null): Prom
 async function handleNewCode(db: D1Database, uid: string): Promise<Response> {
   await db.prepare("DELETE FROM bf_friend_codes WHERE uid = ?").bind(uid).run();
   return json({ ok: true, code: await myCode(db, uid) });
+}
+
+async function handleProfile(db: D1Database, uid: string, body: Row | null): Promise<Response> {
+  const p = cleanProfile(body);
+  await db
+    .prepare(
+      "INSERT INTO bf_profile (uid, prof, lang, goal, streak, rk, vis, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(uid) DO UPDATE SET prof = excluded.prof, lang = excluded.lang, goal = excluded.goal, " +
+        "streak = excluded.streak, rk = excluded.rk, vis = excluded.vis, updated_at = excluded.updated_at",
+    )
+    .bind(uid, p.prof, p.lang, p.goal, p.streak, p.rk, p.vis, Date.now())
+    .run();
+  return json({ ok: true, profile: p });
 }
 
 async function handleMiles(db: D1Database, uid: string, body: Row | null): Promise<Response> {
@@ -351,6 +428,11 @@ export async function deleteSocialOf(db: D1Database, uid: string): Promise<void>
       db.prepare("DELETE FROM bf_friend_codes WHERE uid = ?").bind(uid),
       db.prepare("DELETE FROM bf_rank WHERE uid = ?").bind(uid),
     ]);
+    try {
+      await db.prepare("DELETE FROM bf_profile WHERE uid = ?").bind(uid).run();
+    } catch {
+      /* no bf_profile yet */
+    }
     await db.batch([
       db.prepare("DELETE FROM bf_coop WHERE uid = ?").bind(uid),
       db.prepare("UPDATE bf_coop SET partner = '', n = 0, week = '' WHERE partner = ?").bind(uid),
@@ -383,6 +465,7 @@ export async function handleSocial(request: Request, url: URL): Promise<Response
     if (route === "remove") return await handleRemove(db, uid, body);
     if (route === "code") return await handleNewCode(db, uid);
     if (route === "miles") return await handleMiles(db, uid, body);
+    if (route === "profile") return await handleProfile(db, uid, body);
     if (route === "coop-start") return await handleCoopStart(db, uid, body);
     if (route === "coop-leave") return await handleCoopLeave(db, uid);
     if (route === "coop-tick") return await handleCoopTick(db, uid);
