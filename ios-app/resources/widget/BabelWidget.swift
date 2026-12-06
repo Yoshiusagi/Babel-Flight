@@ -481,6 +481,7 @@ struct SummaryView: View {
 struct BabelWidget: Widget {
     let kind = "BabelWidget"
 
+    @WidgetConfigurationBuilder
     var body: some WidgetConfiguration {
         if #available(iOS 17.0, *) {
             StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
