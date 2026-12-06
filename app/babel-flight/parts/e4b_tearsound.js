@@ -7,6 +7,7 @@ function tearNoise(a){
   tearNoiseBuf=b;return b;
 }
 function tearPop(){
+  try{if(typeof hapShort==='function')hapShort(60);}catch(e){}
   if(!save.sound)return;var a=audio();if(!a)return;
   try{
     var t=a.currentTime,dur=0.06,k=0.8+Math.random()*0.4;
