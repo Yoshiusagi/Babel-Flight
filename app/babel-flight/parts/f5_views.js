@@ -537,7 +537,7 @@ document.addEventListener('touchmove',function(e){
     var cx=e.touches[0].clientX;
     TEAR.dx=Math.max(0,cx-TEAR.x0);
     var f=tearPaint(cx);
-    if(!TEAR.played&&f>0.02){TEAR.played=true;try{tearSample();}catch(e){}}
+    if(!TEAR.played&&f>0.02){TEAR.played=true;try{tearRip();}catch(e){}}
     if(f>=0.985){TEAR.done=true;tearOff();}
     return;
   }
