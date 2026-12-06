@@ -483,19 +483,21 @@ struct BabelWidget: Widget {
 
     var body: some WidgetConfiguration {
         if #available(iOS 17.0, *) {
-            configuration.contentMarginsDisabled()
+            StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
+                SummaryView(entry: entry)
+            }
+            .configurationDisplayName("Babel Flight")
+            .description("連続日数・ランク・次の目的地")
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+            .contentMarginsDisabled()
         } else {
-            configuration
+            StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
+                SummaryView(entry: entry)
+            }
+            .configurationDisplayName("Babel Flight")
+            .description("連続日数・ランク・次の目的地")
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
         }
-    }
-
-    private var configuration: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
-            SummaryView(entry: entry)
-        }
-        .configurationDisplayName("Babel Flight")
-        .description("連続日数・ランク・次の目的地")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
 
