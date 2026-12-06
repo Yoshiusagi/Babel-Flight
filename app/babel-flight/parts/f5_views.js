@@ -351,7 +351,7 @@ function tearMakeClone(stub){
 }
 function tearStart(band,cx){
   var stub=band.parentNode,sr=stub.getBoundingClientRect(),br=band.getBoundingClientRect();
-  TEAR.el=band;TEAR.stub=stub;TEAR.x0=cx;TEAR.dx=0;TEAR.done=false;TEAR.played=false;
+  TEAR.el=band;TEAR.stub=stub;TEAR.x0=cx;TEAR.dx=0;TEAR.done=false;TEAR.popN=null;
   TEAR.bl=br.left;TEAR.bw=br.width||300;TEAR.sl=sr.left;TEAR.sw=sr.width||300;TEAR.sh=sr.height||100;
   /* もう破り始めていたら、その続きから。切れた紙はそのまま垂れて残っている */
   var T=stub._torn||tearMakeClone(stub);
@@ -537,7 +537,11 @@ document.addEventListener('touchmove',function(e){
     var cx=e.touches[0].clientX;
     TEAR.dx=Math.max(0,cx-TEAR.x0);
     var f=tearPaint(cx);
-    if(!TEAR.played&&f>0.02){TEAR.played=true;try{tearRip();}catch(e){}}
+    /* ミシン目（TEAR_TEETH個）を越えるたびに一つずつ「パチッ」。既に切れている所から再開した時は鳴らさない */
+    var nT=Math.max(2,TEAR_TEETH);
+    var thr=function(k){return 0.04+k*0.92/(nT-1)-0.005;};
+    if(TEAR.popN==null){TEAR.popN=0;while(TEAR.popN<nT&&f>=thr(TEAR.popN))TEAR.popN++;}
+    while(TEAR.popN<nT&&f>=thr(TEAR.popN)){TEAR.popN++;try{tearPop();}catch(e){}}
     if(f>=0.985){TEAR.done=true;tearOff();}
     return;
   }
