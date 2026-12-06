@@ -481,14 +481,15 @@ struct SummaryView: View {
 struct BabelWidget: Widget {
     let kind = "BabelWidget"
 
-    @WidgetConfigurationBuilder
     var body: some WidgetConfiguration {
+        // A statement first, so the branches below are built as widget configurations, not as one expression.
+        let description = "連続日数・ランク・次の目的地"
         if #available(iOS 17.0, *) {
             StaticConfiguration(kind: kind, provider: SummaryProvider()) { entry in
                 SummaryView(entry: entry)
             }
             .configurationDisplayName("Babel Flight")
-            .description("連続日数・ランク・次の目的地")
+            .description(description)
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
             .contentMarginsDisabled()
         } else {
@@ -496,7 +497,7 @@ struct BabelWidget: Widget {
                 SummaryView(entry: entry)
             }
             .configurationDisplayName("Babel Flight")
-            .description("連続日数・ランク・次の目的地")
+            .description(description)
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
         }
     }
