@@ -32,7 +32,7 @@ var GIMMICK_DEF=[
   {k:'bankpay',c:'all',t:'アプリ版：英検の級は買い切りで開く（App Store の購入）。オフにすると、全部の級が開いたまま'},
   {k:'tearticket',c:'all',t:'レッスンを始めると搭乗券が出る。右のちぎり部分を引っぱると、ビリッと切り取れる（音と振動つき）'}
 ];
-var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});/* 試作（大胆）は初期状態でオフ。試作ルームでオンにできる */all.bigmap=false;all.pagemap=false;return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
+var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});/* 試作（大胆）は初期状態でオフ。試作ルームでオンにできる */all.bigmap=false;all.pagemap=false;all.tearticket=false;return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
 var GMK={flip:'',flipT:0};
 /* 保存されていない項目は「オン」（チェックを外したものだけ false になる） */
 function gimmickOn(k){return !!(BF_GM&&GIMMICK[k]!==false);}
