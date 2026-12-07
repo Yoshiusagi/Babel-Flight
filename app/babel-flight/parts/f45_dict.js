@@ -31,7 +31,10 @@ function dMod(){
     var by={},e=Array.isArray(x&&x.e)?x.e:[];
     e.forEach(function(m){m.n=dNorm(m[0]);m.lw=m[0].toLowerCase();m.j=m[1].map(function(s){return dHira(s[1]);});by[m.lw]=m;});
     DICT.mi=by;DICT.m=e;return e;
-  },function(err){DICT.mP=null;throw err;}));
+  },function(){
+    /* いまの英語 is an extra list: if it cannot be read, the dictionary still works without it (and it is tried again next time) */
+    DICT.mP=null;DICT.mi=DICT.mi||{};return [];
+  }));
 }
 function dChunk(k){
   if(!k)return Promise.resolve([]);
