@@ -53,7 +53,7 @@ function profileHTML(){
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-pf-prof')){pickerBack='profile';go('picker');}
-  if(t.hasAttribute('data-rec-settings')){var d=document.querySelector('.rec-set');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}}
+  if(t.hasAttribute('data-rec-settings')){openSettingsSheet();}
 });
 
 /* the album photo as the icon: a square crop, 96px, saved as a small JPEG (about 5 KB; the server takes up to 12 KB) */
