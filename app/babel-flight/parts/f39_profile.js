@@ -55,6 +55,9 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-pf-prof')){pickerBack='profile';go('picker');}
   if(t.hasAttribute('data-rec-settings')){openSettingsSheet();}
   if(t.hasAttribute('data-rec-style')){recStyle=t.getAttribute('data-rec-style');render();}
+  if(t.hasAttribute('data-lower-style')){lowerStyle=t.getAttribute('data-lower-style');render();}
+  if(t.hasAttribute('data-lower-tab')){lowerTab=t.getAttribute('data-lower-tab');render();}
+  if(t.hasAttribute('data-lower-open')){openLowerSheet(t.getAttribute('data-lower-open'));}
 });
 
 /* the album photo as the icon: a square crop, 96px, saved as a small JPEG (about 5 KB; the server takes up to 12 KB) */

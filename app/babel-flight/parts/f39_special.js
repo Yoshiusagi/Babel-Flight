@@ -224,12 +224,6 @@ var BRIEF={items:null};
     if(!add)return h;
     var i=h.indexOf('</header>');return i>=0?h.slice(0,i+9)+add+h.slice(i+9):add+h;
   };
-  var rc=recordHTML;
-  recordHTML=function(){
-    var h=rc.apply(this,arguments),card=cdCardHTML();if(!card)return h;
-    /* folded, like the rest of 記録 (the summary and the languages come first) */
-    return h+'<details class="rec-fold"><summary>できることリスト<small>実際の場面で、何ができるようになったか</small></summary><div class="rec-body">'+card+'</div></details>';
-  };
   var rv=reviewHTML;
   reviewHTML=function(){
     var h=rv.apply(this,arguments);if(UI!=='ja')return h;

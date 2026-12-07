@@ -140,6 +140,46 @@ function settingsCardHTML(){
 function openSettingsSheet(){
   $('sheetHost').innerHTML='<div class="sheet" role="dialog" aria-label="学習の設定"><div class="sheet-in">'+settingsCardHTML()+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
+/* the lower part of 記録: 特典・アカウント・このアプリについて・できることリスト.
+   The test room can try three layouts (ページ / タブ / 一覧); everything else keeps the folds. */
+var lowerStyle='page',lowerTab='perk';
+function lowerItems(){
+  var can=typeof cdCardHTML==='function'?cdCardHTML():'';
+  var all=[
+    {k:'perk',t:'ステータス特典・搭乗クラス',s:'',body:(typeof perksCardHTML==='function'?perksCardHTML():'')+(typeof cabinCardHTML==='function'?cabinCardHTML():'')},
+    {k:'acct',t:'アカウント・アプリ',s:'',body:(typeof acctCardHTML==='function'?acctCardHTML():'')+(typeof pwaCardHTML==='function'?pwaCardHTML():'')},
+    {k:'about',t:'このアプリについて',s:'',body:creditsHTML()+skipListHTML()},
+    {k:'can',t:'できることリスト',s:'実際の場面で、何ができるようになったか',body:can}
+  ];
+  return all.filter(function(x){return !!x.body;});
+}
+function lowerHTML(){
+  var items=lowerItems(),h='',sim=typeof BF_SIM_FORCE!=='undefined'&&BF_SIM_FORCE;
+  if(!sim){
+    items.forEach(function(x){h+='<details class="rec-fold"><summary>'+x.t+(x.s?'<small>'+x.s+'</small>':'')+'</summary><div class="rec-body">'+x.body+'</div></details>';});
+    return h;
+  }
+  h+='<div class="rec-style">'+seg('data-lower-style',lowerStyle,[['page','ページ'],['tabs','タブ'],['list','一覧']])+'</div>';
+  if(lowerStyle==='tabs'){
+    var cur=items.filter(function(x){return x.k===lowerTab;})[0]||items[0];
+    h+='<div class="seg lower-tabs" role="group">'+items.map(function(x){return '<button type="button" data-lower-tab="'+x.k+'" aria-pressed="'+(x.k===cur.k)+'">'+x.t.split('・')[0]+'</button>';}).join('')+'</div>';
+    h+='<div class="lower-body-wrap">'+cur.body+'</div>';
+  } else if(lowerStyle==='list'){
+    h+='<section class="lower-list">'+items.map(function(x){
+      return '<button class="lower-row" type="button" data-lower-open="'+x.k+'"><span class="txt"><b>'+x.t+'</b>'+(x.s?'<small>'+x.s+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';
+    }).join('')+'</section>';
+  } else {
+    h+='<section class="lower-page">'+items.map(function(x){
+      return '<details class="lower-sec"><summary><b>'+x.t+'</b>'+(x.s?'<small>'+x.s+'</small>':'')+'</summary><div class="lower-body">'+x.body+'</div></details>';
+    }).join('')+'</section>';
+  }
+  return h;
+}
+function openLowerSheet(k){
+  var x=lowerItems().filter(function(y){return y.k===k;})[0];
+  if(!x)return;
+  $('sheetHost').innerHTML='<div class="sheet" role="dialog" aria-label="'+x.t+'"><div class="sheet-in"><h3>'+x.t+'</h3>'+x.body+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+}
 function recordHTML(){
   var now=Date.now(),win=milesWindow(now),rk=statusIdx(now),nx=RANKS[rk+1],cur=RANKS[rk];
   var kept=!!(save.st&&save.st.until>now&&save.st.lv===rk&&rk>0);
@@ -166,12 +206,7 @@ function recordHTML(){
       h+='<details class="rec-fold rec-lang" style="--lc:var(--c-'+l+')"><summary><span>'+LG.cityEn+' '+LG.code+'<small>'+esc(LG.name)+'</small></span><span class="lbl">'+unitsDone(l,ids)+' / '+ids.length+'</span></summary><div class="stamps">'+stampsHTML+'</div></details>';
     }
   });
-  /* the rest: status rewards, settings, account and app, about */
-  var perks=typeof perksCardHTML==='function'?perksCardHTML():'',cabin=typeof cabinCardHTML==='function'?cabinCardHTML():'';
-  h+='<details class="rec-fold"><summary>ステータス特典・搭乗クラス</summary><div class="rec-body">'+perks+cabin+'</div></details>';
-  var acct=typeof acctCardHTML==='function'?acctCardHTML():'',pwa=typeof pwaCardHTML==='function'?pwaCardHTML():'';
-  h+='<details class="rec-fold"><summary>アカウント・アプリ</summary><div class="rec-body">'+acct+pwa+'</div></details>';
-  h+='<details class="rec-fold"><summary>このアプリについて</summary><div class="rec-body">'+creditsHTML()+skipListHTML()+'</div></details>';
+  h+=lowerHTML();
   return h;
 }
 /* credits: who made the app and the services it was built with (bottom of 記録) */
