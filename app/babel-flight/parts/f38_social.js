@@ -127,8 +127,8 @@ function socSend(btn){
   var rh=recordHTML;
   recordHTML=function(){
     var h=rh.apply(this,arguments),card=socCardHTML();if(!card)return h;
-    var at=h.indexOf('<section class="card" style="--lc');
-    return at>=0?h.slice(0,at)+card+h.slice(at):h+card;
+    var at=h.indexOf('<!--friends-->');
+    return at>=0?h.slice(0,at)+card+h.slice(at+14):h+card;
   };
   /* miles of each lesson, only while the ranking is on */
   var cl=completeLesson;

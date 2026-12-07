@@ -227,8 +227,8 @@ var BRIEF={items:null};
   var rc=recordHTML;
   recordHTML=function(){
     var h=rc.apply(this,arguments),card=cdCardHTML();if(!card)return h;
-    var at=h.indexOf('<section class="card" style="--lc');
-    return at>=0?h.slice(0,at)+card+h.slice(at):h+card;
+    /* folded, like the rest of 記録 (the summary and the languages come first) */
+    return h+'<details class="rec-fold"><summary>できることリスト<small>実際の場面で、何ができるようになったか</small></summary><div class="rec-body">'+card+'</div></details>';
   };
   var rv=reviewHTML;
   reviewHTML=function(){

@@ -1,0 +1,20 @@
+<style>
+/* ---- 記録 (minimal, f5_views.js recordHTML): the summary, the numbers, and the rest folded away ---- */
+.rec-nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.25)}
+.rec-n{min-width:0}
+.rec-n .lbl{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-n b{display:block;margin-top:3px;font-size:17px;overflow-wrap:anywhere}
+.rec-res{margin-top:14px}
+.rec-nums2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.rec-nums2 .rec-n{background:var(--surface2);border-radius:10px;padding:10px 12px}
+.rec-nums2 .rec-n b{font-size:20px}
+.rec-fold{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.rec-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;min-height:48px;font-weight:700;font-size:15px}
+.rec-fold>summary::-webkit-details-marker{display:none}
+.rec-fold>summary small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
+.rec-fold>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.55;margin-right:4px;transition:transform .2s}
+.rec-fold[open]>summary::after{transform:rotate(225deg)}
+.rec-body{padding:0 10px 10px}
+.rec-body>.card{margin-top:10px}
+.rec-lang>.stamps{padding:0 14px 14px;margin-top:0}
+</style>
