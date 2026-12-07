@@ -81,6 +81,7 @@ document.addEventListener('visibilitychange',function(){
 /* ---- right answers in a row: a plane flies past with the count ---- */
 var COMBO_AT=[3,5,8,12,16,20],COMBO_TXT=['連続正解！','いい流れ！','止まらない！','絶好調！','パーフェクト・フライト！'];
 function fxCombo(n){
+  if(n>=5){try{arpeggioUp();hapt('combo');}catch(e){}}
   if(fxReduced())return;
   var old=document.querySelector('.fx-combo');if(old&&old.parentNode)old.parentNode.removeChild(old);
   var W=window.innerWidth,H=Math.round(Math.min(220,window.innerHeight*0.3)),o=document.createElement('div'),dir=Math.random()<0.5;

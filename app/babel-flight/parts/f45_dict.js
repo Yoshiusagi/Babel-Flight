@@ -19,7 +19,7 @@ function dictOn(L){return L==='en'&&typeof UI!=='undefined'&&UI==='ja';}
 function dNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function dKey(s){var n=dNorm(s);return !n?'':n.length>1?n.slice(0,2):n+'_';}
 function dHira(s){return String(s||'').replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
-function dGet(p){return fetch(bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
+function dGet(p){return fetch(BF_APP?'dict/en/'+p:bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
 function dMeta(){
   if(DICT.meta)return Promise.resolve(DICT.meta);
   return DICT.metaP||(DICT.metaP=dGet('meta.json').then(function(x){DICT.meta=x;return x;},function(e){DICT.metaP=null;throw e;}));
@@ -31,7 +31,10 @@ function dMod(){
     var by={},e=Array.isArray(x&&x.e)?x.e:[];
     e.forEach(function(m){m.n=dNorm(m[0]);m.lw=m[0].toLowerCase();m.j=m[1].map(function(s){return dHira(s[1]);});by[m.lw]=m;});
     DICT.mi=by;DICT.m=e;return e;
-  },function(err){DICT.mP=null;throw err;}));
+  },function(){
+    /* いまの英語 is an extra list: if it cannot be read, the dictionary still works without it (and it is tried again next time) */
+    DICT.mP=null;DICT.mi=DICT.mi||{};return [];
+  }));
 }
 function dChunk(k){
   if(!k)return Promise.resolve([]);
@@ -101,6 +104,8 @@ function dSuggest(nq,rows){
   var seen={},res=[];out.forEach(function(x){var k=x.h.toLowerCase();if(!seen[k]&&res.length<5){seen[k]=1;res.push(x.h);}});
   return res;
 }
+/* a phrase (two or more words) must not match a hyphenated word: put on is not put-on (見せかけ) */
+function dPhraseOK(ql,h){return ql.indexOf(' ')<0||String(h).indexOf('-')<0;}
 function dSearchEn(q){
   var nq=dNorm(q),ql=String(q).trim().toLowerCase();
   if(!nq)return Promise.resolve({list:[]});
@@ -109,12 +114,13 @@ function dSearchEn(q){
     function card(h){var k=h.toLowerCase(),e=by[k];if(!e){e=by[k]=dCard(h);list.push(e);}return e;}
     a[0].forEach(function(m){
       var s=-1;
-      if(m.n===nq)s=100;else if(m.n.indexOf(nq)===0)s=62-m.n.length/10;
+      if(m.n===nq&&dPhraseOK(ql,m[0]))s=100;else if(m.n.indexOf(nq)===0&&dPhraseOK(ql,m[0]))s=62-m.n.length/10;
       else if(ql.length>=3&&(' '+m.lw).indexOf(' '+ql)>=0)s=40;
       if(s>=0){var e=card(m[0]);e.m=m[1];e.s=Math.max(e.s,s+5);}
     });
     a[1].forEach(function(r){
       var s=-1;
+      if(!dPhraseOK(ql,r[0]))return;
       if(r.n===nq)s=100+(r[2]||0);
       else if(r.n.indexOf(nq)===0)s=50+(r[2]||0)*6-r.n.length/4-(/[ -]/.test(r[0])?3:0)-(/^[A-Z]/.test(r[0])?2:0);
       if(s>=0){var e=card(r[0]);dAddRow(e,r);e.s=Math.max(e.s,s);}
@@ -159,7 +165,19 @@ function dSearchJa(q){
     });
   });
 }
-function dSearch(q){return JP_RE.test(q)?dSearchJa(q):dSearchEn(q);}
+/* 2語以上の句: when the phrase is not in the dictionary, show the first word's entries (turn on → turn), and say so */
+function dSearch(q){
+  if(JP_RE.test(q))return dSearchJa(q);
+  var words=String(q).trim().split(/\s+/);
+  return dSearchEn(q).then(function(r){
+    if(r.list.length||words.length<2)return r;
+    var head=words[0];
+    return dSearchEn(head).then(function(b){
+      if(!b.list.length)return r;
+      return {list:b.list,more:b.more,via:head,sugg:[]};
+    });
+  });
+}
 
 /* ---- how it looks ---- */
 function dPlain(d,n){
@@ -209,7 +227,7 @@ function dIntroHTML(){
     '<li><span aria-hidden="true">📘</span><span>約47,000語の英和辞書</span></li>'+
     '<li><span aria-hidden="true">🆕</span><span>いまの英語 <b id="dictN">'+(n?n.toLocaleString():'1,000以上')+'</b>語(スラング・SNS・新しい言葉・航空英語・K-POPなど)</span></li>'+
     '<li><span aria-hidden="true">🤖</span><span>見つからない言葉は、AIにきけます</span></li></ul>'+
-    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>';
+    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>'+wbExtraHTML('');
 }
 function dAppHTML(q,title){
   var ap=srchRun('en',q).slice(0,5);
@@ -217,6 +235,7 @@ function dAppHTML(q,title){
 }
 function dResHTML(q,r){
   var h='';
+  if(r.via)h+='<p class="dict-base">「<span translate="no">'+esc(q.trim())+'</span>」は辞書に載っていないので、<b translate="no">'+esc(r.via)+'</b> の見出しを出しています。句の意味は、下の例文やAIでたしかめてね。</p>';
   if(r.base)h+='<p class="dict-base">「<span translate="no">'+esc(q.trim())+'</span>」は <b translate="no">'+esc(r.base)+'</b> の形が変わったものかも。</p>';
   if(!r.list.length){
     h+='<p class="dim wb-empty">「'+esc(q.trim())+'」は、辞書にありませんでした。</p>';
@@ -225,6 +244,7 @@ function dResHTML(q,r){
   }
   h+='<ul class="wb-list dict-list">'+r.list.map(dRowHTML).join('')+'</ul>';
   if(r.more)h+='<p class="dim hint">ほかにもあります。もう少し入力すると、しぼりこめます。</p>';
+  if(r.via)h+=dAiHTML(q.trim(),'');
   return h+dAppHTML(q,'アプリのレッスンのフレーズ')+dCreditHTML();
 }
 /* one sense of ejdict: 『』 = the main meaning, 《》 = labels, 〈C〉〈U〉 = countable or not, =word = the same as word */
@@ -402,6 +422,7 @@ function offDict(){
     var row='<div class="off-row'+(d?' ok':'')+'"><div><b>英和辞典</b><small>'+(d?'✓ 保存済み ・ '+offMB(d.bytes):'約47,000語＋いまの英語 ・ 約8MB')+'</small></div>'+
       (OFF.busy==='dict'?'':'<button class="'+(d?'ghost':'go')+' sm" type="button" data-off-dict'+(OFF.busy?' disabled':'')+'>'+(d?'更新':'保存する')+'</button>')+'</div>';
     var at=-1;['<div class="off-prog"','<p class="warn">','<details class="off-what">'].some(function(m){at=h.indexOf(m);return at>=0;});
+    if(BF_APP)row='<div class="off-row ok"><div><b>英和辞典</b><small>✓ アプリに入っています(オフラインでも使えます)</small></div></div>';
     h=at>=0?h.slice(0,at)+row+h.slice(at):h;
     h=h.replace('単語の読み上げ</li>','単語の読み上げ・英和辞典(保存したとき)</li>');
     if(d&&h.indexOf('data-off-del')<0)h=h.replace(/<\/section>$/,'<button class="off-del" type="button" data-off-del>保存したデータを消す</button></section>');

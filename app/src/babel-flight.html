@@ -1102,8 +1102,6 @@ body:has(#sheetHost .sheet) #hf-watermark{bottom:calc(12px + env(safe-area-inset
 [data-cabin="suite"] #sheetHost .sheet[role="status"] .sheet-in::after{content:'← 左にスワイプしても次へ';display:block;text-align:center;font-size:11.5px;color:var(--ink2);margin-top:-2px}
 /* 機体の型式: 弱点レポートの見出しに小さく (搭乗券・計器と同じ、見えるディテール) */
 .ac-type{margin-left:auto;padding:2px 7px;border:1px solid var(--line);border-radius:6px;font-size:10px;letter-spacing:.1em;color:var(--ink2);white-space:nowrap}
-/* プレエコ・ビジネスは、地図の中の学習言語の選択を消す（下の選択と二重になるため） */
-[data-cabin="window"] .hero-langs,[data-cabin="lounge"] .hero-langs{display:none}
 /* 試作: 夜の窓（窓の空を夜の色にする。試作ルームのギミック） */
 :root[data-cabin="window"].gm-night{--sky1:#0b0f2a;--sky2:#3a2f63;--s1:#0b0f2a;--s2:#3a2f63}
 /* 試作「ページ全体の地図」: 地図を背景に置き、カードはその上を流れる（試作ルームのギミック） */
@@ -1296,6 +1294,54 @@ body.gm-maptouch .sp-next>:not(.sp-map) :is(button,a,[data-node],[data-suite-go]
 [data-cabin="lounge"] .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
 [data-cabin="lounge"] .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
 [data-cabin="lounge"] #sheetHost .sheet[role="status"] .sheet-in::after{content:'← 半券をちぎるように、左へスワイプしても次へ'}
+</style>
+<style>
+.wb-extra{display:none}
+.ipad-langs{display:none}
+/* 試作「ページ全体の地図」がオンのときは、地図の下の言語行が一覧に隠れるので、地図の上の行を使う（iPhone） */
+body.gm-pagemap .ipad-langs{display:block;padding:0 0 10px}
+body.gm-pagemap .ipad-langs .hero-langs{position:static;left:auto;right:auto;bottom:auto;padding:0}
+body.gm-pagemap #hero .hero-langs{display:none}
+/* ===== iPad（幅760pt以上）: ホームは左に地図（固定）、右に今日のレッスンを流す。iPhone の見た目は変えない ===== */
+@media (min-width:760px){
+  #app:has(#main > .hero){max-width:1120px}
+  #main:has(> .hero)::after{content:"";display:block;clear:both}
+  #main:has(> .hero) > .top{clear:both;margin-left:0;width:auto}
+  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:sticky;top:0;z-index:2;height:100vh;height:100dvh;max-height:none;margin:0;-webkit-mask:none;mask:none;opacity:1 !important}
+  #main:has(> .hero) > *:not(.hero):not(.top):not(.ipad-langs){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
+  .sheet{max-width:600px;left:0;right:0;margin-left:auto;margin-right:auto}
+  /* レッスン画面: 上に機体の軌道とフェーズ、左に盤面と表示、右に問題と選択肢 */
+  #app:has(#main > .fl-top){max-width:1120px}
+  #main:has(> .fl-top){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:14px;align-items:start}
+  #main:has(> .fl-top) > .fl-top,#main:has(> .fl-top) > .profile,#main:has(> .fl-top) > .phase,#main:has(> .fl-top) > .pad-b{grid-column:1 / -1}
+  #main:has(> .fl-top) > .board,#main:has(> .fl-top) > .led{grid-column:1;min-width:0}
+  #main:has(> .fl-top) > .q{grid-column:2;grid-row:4 / span 2;min-width:0}
+  /* 下のタブバー（HTML版）: iPad では中央に大きめに */
+  .tabs{left:0;right:0;margin-left:auto;margin-right:auto;max-width:760px;width:calc(100% - 48px);padding:8px 10px}
+  .tabs-in{max-width:none}
+  .tab{font-size:15px;padding:14px 8px 12px}
+  .tab svg{width:30px;height:30px}
+  /* 学習言語の選び方: 地図の上の左側（次のフライトの横）に置く。地図の中のボタンは隠す */
+  .ipad-langs{display:block;float:left;width:calc(50% - 12px);margin:0 0 12px;box-sizing:border-box}
+  .ipad-langs .hero-langs{position:static;left:auto;right:auto;bottom:auto;padding:0}
+  #main:has(> .hero) > .hero{clear:left}
+  #hero .hero-langs{display:none}
+  /* 単語帳: iPad では読みやすい幅（760px）で中央に */
+  #app:has(#main > .wb){max-width:760px;margin-left:auto;margin-right:auto}
+  #main > .wb{max-width:760px;margin-left:auto;margin-right:auto}
+  /* 余白の調整（iPad）: レッスンは盤面を広く・選択肢を大きく、下の余白は詰める。単語の検索は入力と結果を大きく */
+  #main:has(> .fl-top){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #main:has(> .fl-top) > .pad-b{display:none}
+  #main:has(> .fl-top) .opts button{min-height:96px;font-size:20px;padding-top:22px;padding-bottom:22px}
+  .wb #wbQ{min-height:76px;font-size:22px;padding:22px 22px}
+  .wb #wbRes{font-size:18px}
+  .wb #wbRes .card{padding:28px 28px}
+  /* 検索前の空き（iPad）: 最近の検索と、よく調べられる言葉を並べて埋める */
+  .wb-extra{display:block;margin-top:22px}
+  .wb-extra .lbl{display:block;margin:18px 0 10px}
+  .wb-chips{display:flex;flex-wrap:wrap;gap:10px}
+  .wb-chips .chip{font-size:16px;padding:10px 16px}
+}
 </style>
 <style>
 /* ===== the iPhone app (html.app) + Sign in with Apple ===== */
@@ -1774,6 +1820,10 @@ html.ui-busy .uipick{opacity:.55;pointer-events:none}
 .nt-all{width:100%;margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .nt-all small{font-size:12px;color:var(--ink2)}
 @media (prefers-reduced-motion:no-preference){.nt-item{animation:lcIn .4s cubic-bezier(.2,.8,.2,1) both}.nt-item:nth-child(2){animation-delay:.08s}.nt-item:nth-child(3){animation-delay:.16s}}
+/* 紙の質感（うっすら繊維）と、めくって出てくる動き（新しいフレーズのカード） */
+.learn-card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");transform-origin:0 50%;animation:lcPageTurn .62s cubic-bezier(.2,.7,.2,1) both}
+@keyframes lcPageTurn{from{transform:perspective(900px) rotateY(-88deg);opacity:0}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.learn-card{animation:none}}
 </style>
 <style>
 /* ---- なめらかな動き (f31_motion.js) ---- */
@@ -2154,6 +2204,57 @@ button.pa-w{min-height:32px}
 .soc-rm.confirm{color:var(--bad);border-color:var(--bad)}
 .soc-card .linkish{display:inline;margin-left:6px;padding:0;border:0;background:none;color:var(--ink2);font-size:inherit;text-decoration:underline;min-height:0}
 .soc-card .linkish.confirm{color:var(--bad)}
+/* ---- プロフィール (搭乗券) ---- */
+.soc-ticket{display:grid;gap:10px;margin-top:6px;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--line);background:var(--surface2);min-width:0}
+.soc-tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.soc-tk-rank{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--signal);color:#22201b}
+.soc-tk-who{display:flex;align-items:center;gap:8px;min-width:0}
+.soc-tk-who b{font-size:17px;overflow-wrap:anywhere}
+.soc-tk-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}
+.soc-tk-dl>div{min-width:0}
+.soc-tk-dl dt{font-size:11px;opacity:.7}
+.soc-tk-dl dd{margin:0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.soc-prof-set{margin-top:10px}
+.soc-pname{text-align:left;min-width:0}
+</style>
+<style>
+/* ---- プロフィール (f39_profile.js) ---- */
+.pf-pass{position:relative;display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--surface2);border:1.5px solid var(--line);overflow:hidden;min-width:0}
+.pf-pass-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-rank{font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--signal);color:#22201b}
+.pf-who{display:flex;align-items:center;gap:14px;min-width:0}
+.pf-av{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center}
+.pf-av svg,.pf-av .pfp{width:100%;height:100%;font-size:44px}
+.pf-name{font-size:22px;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.pf-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.pf-code{font-family:"B612 Mono",ui-monospace,monospace;font-size:26px;font-weight:700;letter-spacing:.08em}
+.pf-line{border-top:2px dashed var(--line)}
+.pf-dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.pf-dl>div{min-width:0}
+.pf-dl dt{font-size:11px;opacity:.7}
+.pf-dl dd{margin:0;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.pf-tear{border-top:2px dashed var(--line);margin:2px -18px 0}
+.pf-stub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pf-stamps{display:flex;gap:6px;flex-wrap:wrap}
+.pf-stamp{font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;border:1.5px solid var(--line);opacity:.4}
+.pf-stamp.on{opacity:1;border-color:#b88a00;color:#b88a00}
+.pf-edit,.pf-vis,.pf-res,.pf-fr{min-width:0}
+.pf-edit input{width:100%;box-sizing:border-box}
+.pf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-kpi{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--surface2);min-width:0}
+.pf-kpi b{font-size:18px;overflow-wrap:anywhere}
+.pf-fr-n{margin:0;font-size:22px}
+.pf-fr-n small{font-size:13px;opacity:.7}
+@media (max-width:360px){.pf-dl{grid-template-columns:1fr}.pf-kpis{grid-template-columns:1fr}}
+.pf-edit input{width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;font:inherit;font-size:17px;color:var(--ink);background:var(--surface2);border:1.5px solid var(--line);border-radius:12px}
+.pf-edit .row2{margin-top:12px}
+/* the photo icon (a square JPEG) and the name on the record card */
+.pfp-img{display:inline-block;width:1.25em;height:1.25em;border-radius:50%;overflow:hidden;vertical-align:middle;line-height:0}
+.pfp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.id-name{display:block;font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.icon-photo{margin-top:12px}
+.icon-photo-btn{display:block;position:relative;text-align:center;cursor:pointer;overflow:hidden}
+.icon-photo-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 </style>
 <style>
 /* ---- できることリスト・次のフライト・ブリーフィング (f39_special.js) ---- */
@@ -2497,6 +2598,7 @@ html{background:var(--bg)}
     <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V8l9-4 9 4v12M9 20v-6h6v6M3 20h18"/></svg>ホーム</button>
     <button class="tab" type="button" data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>復習<span class="badge" id="dueBadge" hidden>0</span></button>
     <button class="tab" type="button" data-tab="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 18h6"/></svg>記録</button>
+    <button class="tab" type="button" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>プロフィール</button>
   </div>
 </nav>
 <div id="sheetHost"></div>
@@ -5371,6 +5473,15 @@ profMore('sport',['sport-game','sport-care']);
    ルートの一番うしろに付くので、今までの駅や学習の進み具合は変わらない。
    地図の点は、ルートの並びと同じ順に CITIES[L] の n0 番目から使う（n0 = 今までのルートの駅の数）。 */
 var TRIP_IDS={ko:[],en:[]};
+/* 地図の街は「駅の番号」ではなく「駅のid」で決める。
+   初心者の最初の駅・ローカル・日本語UIの追加駅などで駅の数が変わると、番号だと街がずれてしまうため。
+   CITY_IDS は基本の駅（旅行・店・日常会話）の並びと CITIES の対応。旅の駅は自分の街を持つ。 */
+var CITY_IDS={
+  en:['checkin','inflight','immigration','hotel','restaurant','city','sc-imm','sc-cafe','sc-hotel','sc-rest','sc-card','sc-wc','sc-wallet','sc-booking','greet','intro','num','time','feel','chat','usuk'],
+  ko:['checkin','inflight','immigration','hotel','restaurant','city','sc-imm','sc-cafe','sc-hotel','sc-rest','sc-card','sc-wc','sc-wallet','sc-booking','greet','intro','num','time','feel','chat']
+};
+var CITY_UID={};
+Object.keys(CITY_IDS).forEach(function(L){CITY_UID[L]={};CITY_IDS[L].forEach(function(id,k){if(CITIES[L]&&CITIES[L][k])CITY_UID[L][id]=CITIES[L][k];});});
 (function(){
   var T={
     ko:{n0:20,stops:[
@@ -5463,7 +5574,8 @@ var TRIP_IDS={ko:[],en:[]};
     TRIP_IDS[L]=t.stops.map(function(s){return s.id;});
     t.stops.forEach(function(s,k){
       UNITS[L][s.id]={id:s.id,items:U(s.id,s.p).items,track:'travel'};
-      if(CITIES[L])CITIES[L][t.n0+k]=s.city;
+      if(CITIES[L])CITIES[L].push(s.city);
+      if(CITY_UID[L])CITY_UID[L][s.id]=s.city;
     });
   });
 })();
@@ -5554,7 +5666,7 @@ var ICONS=[['pilot','🧑‍✈️','パイロット'],['globe','🌏','地球']
   /* ファーストクラスの間だけ ('F', f32_first.js) */
   ['bell','🛎️','コンシェルジュ','F'],['seat','💺','1Aシート','F'],['key','🗝️','ラウンジの鍵','F'],['moon','🌙','夜間飛行','F'],['tea','🫖','ティータイム','F'],['crown','👑','クラウン','F']];
 var ICON_MAP={};ICONS.forEach(function(x){ICON_MAP[x[0]]=x;});
-function avatarHTML(id){var ic=ICON_MAP[id===undefined?save.icon:id];if(ic&&ic[3]==='F'&&id===undefined&&!(typeof fcOn==='function'&&fcOn()))ic=null;return ic?'<span class="pfp" role="img" aria-label="'+ic[2]+'">'+ic[1]+'</span>':planeIcon();}
+function avatarHTML(id){var sid=id===undefined?save.icon:id;if(typeof sid==='string'&&sid.indexOf('data:image/')===0)return '<span class="pfp pfp-img" role="img" aria-label="いまの写真"><img src="'+sid+'" alt=""></span>';var ic=ICON_MAP[sid];if(ic&&ic[3]==='F'&&id===undefined&&!(typeof fcOn==='function'&&fcOn()))ic=null;return ic?'<span class="pfp" role="img" aria-label="'+ic[2]+'">'+ic[1]+'</span>':planeIcon();}
 function starIcon(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'var(--signal)':'none')+'" stroke="'+(on?'#b88a00':'var(--line)')+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';}
 function closeIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';}
 function speakerIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';}
@@ -5834,7 +5946,58 @@ function clack(){
 function chimeOK(){tone(988,0.5,'sine',0.07,0);tone(1319,0.7,'sine',0.06,0.12);}
 function chimeBad(){tone(180,0.35,'triangle',0.1,0,-70);tone(140,0.4,'triangle',0.08,0.12,-50);}
 function chimeLand(){tone(784,0.6,'sine',0.08,0);tone(988,0.9,'sine',0.07,0.35);tone(784,0.9,'sine',0.05,0.75);}
-function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+/* スタンプを押す音: 低いドンという打撃音 + 紙の上で跳ねる短いノイズ */
+function stampSound(){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.09),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=0.5;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+  }catch(e){}
+  tone(120,0.18,'sine',0.09,0,-40);
+}
+/* 搭乗チャイム（ピンポーン） */
+function boardChime(){tone(1046,0.35,'sine',0.05,0);tone(784,0.6,'sine',0.05,0.28);}
+/* ランクアップのファンファーレ */
+function rankUpSound(){[523,659,784,1046].forEach(function(f,i){tone(f,0.3,'triangle',0.06,i*0.11);});tone(1046,0.8,'sine',0.05,0.5);}
+/* ボタンを押した時の小さなカチッ音（ごく短く、音量は控えめ） */
+function tapTick(){tone(1900,0.025,'square',0.012,0);}
+/* ---- 場面ごとの音（質感を変えて聞き分けやすく） ---- */
+function noiseBurst(dur,type,freq,vol,delay){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+(delay||0);
+    s.buffer=b;f.type=type;f.frequency.value=freq;g.gain.value=vol;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+  }catch(e){}
+}
+/* 単語（問題）をめくる: 紙がシャッと滑る音 */
+function pageFlip(){noiseBurst(0.16,'bandpass',2600,0.22,0);}
+/* 録音の開始: 短いピッ */
+function recBeep(){tone(1400,0.08,'sine',0.05,0);}
+/* マイルがたまる: 小さなコイン音「チリン」が連続 */
+function coinSound(){[1319,1568,1976,2637].forEach(function(f,i){tone(f,0.16,'triangle',0.04,i*0.06);});}
+/* コンボの節目（5問目以降）: 上がっていくアルペジオ */
+function arpeggioUp(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.3,'sine',0.05,i*0.08);});}
+/* 日次目標の達成: ベルの「ピンポーン」（搭乗チャイムとは音色を変える） */
+function bellPingPong(){tone(1046,0.9,'triangle',0.06,0);tone(1318,1.2,'triangle',0.05,0.35);}
+/* レッスンへ入る: 扉が閉まるような金属のガチャッ */
+function doorClick(){noiseBurst(0.05,'highpass',3500,0.3,0);tone(1800,0.03,'square',0.03,0);}
+/* 復習に入る: やわらかい「ポン」 */
+function softPon(){tone(660,0.25,'sine',0.05,0,-80);}
+/* 読み込み失敗: 低い「ブー」 */
+function failBoo(){tone(160,0.5,'sawtooth',0.035,0,-30);tone(120,0.5,'sawtooth',0.035,0.15,-20);}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('button,.card,.slot'):null;
+  if(t&&!t.disabled)tapTick();
+  if(t&&t.getAttribute&&t.getAttribute('data-mode')==='review'&&!t.disabled){try{softPon();}catch(err){}}
+},true);
+/* iPhone app: navigator.vibrate does nothing inside the native WebView, so use the Haptics plugin (hapt) */
+function buzz(ms){if(BF_APP){try{hapt('tap');}catch(e){}return;}try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var tts={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),voices:[]};
 function loadVoices(){try{tts.voices=speechSynthesis.getVoices()||[];}catch(e){}}
 if(tts.ok){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
@@ -6060,6 +6223,26 @@ Board.prototype.set=function(text){
   for(var k=0;k<clicks;k++)setTimeout(clack,k*75+Math.random()*40);
   this.text=text;
 };
+/* ミシン目が一つ切れるごとの「パチッ」（候補2: 電子音なし、低め、余韻あり）。指が通ったミシン目の位置で一回ずつ鳴らす */
+var tearNoiseBuf=null;
+function tearNoise(a){
+  if(tearNoiseBuf&&tearNoiseBuf.sampleRate===a.sampleRate)return tearNoiseBuf;
+  var n=Math.floor(a.sampleRate*1),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+  for(var i=0;i<n;i++)c[i]=Math.random()*2-1;
+  tearNoiseBuf=b;return b;
+}
+function tearPop(){
+  try{if(typeof hapShort==='function')hapShort(60);}catch(e){}
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var t=a.currentTime,dur=0.06,k=0.8+Math.random()*0.4;
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=tearNoise(a);
+    f.type='bandpass';f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(2800,t+dur);f.Q.value=1.2;
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.35*k,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start(t,Math.random()*0.5,dur+0.02);
+  }catch(e){}
+}
 /* ================= VIEWS ================= */
 var view='home',F=null,board=null,confirmReset=false,obStep=0,obDraft=null,pickerBack='home';
 function fmtIn(ms){
@@ -6104,8 +6287,8 @@ function passHTML(L,uid){
     '<div><span class="lbl">ゲート</span><div class="v">'+gateNo(L,uid)+'</div></div>'+
     '<div><span class="lbl">問題数</span><div class="v">'+(u.items.length*2)+'問</div></div>'+
     '<div><span class="lbl">定着度</span><div class="v">'+m+'%</div></div></div></div>'+
-    '<div class="pass-stub"><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
-    '<button class="go" type="button" data-go="'+esc(uid)+'">はじめる<small>約3分 ・ '+u.items.length+'フレーズ ・ 全部問題形式</small></button>'+skipBtnHTML(L,uid)+'</div></section>';
+    '<div class="pass-stub"><div class="tear-line tear-h" role="button" tabindex="0" data-tear="'+esc(uid)+'" aria-label="ミシン目を右へスライドして、このレッスンを始める">'+tearTeethHTML()+'</div><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
+    tearHTML(uid)+'</div></section>';
 }
 function reviewHTML(){
   var L=save.lang,LG=LANGS[L],due=dueList(L),weak=weakList(L),learned=learnedList(L),nd=nextDueIn(L),h=topBar('復習');
@@ -6180,9 +6363,9 @@ function recordHTML(){
   var kept=!!(save.st&&save.st.until>now&&save.st.lv===rk&&rk>0);
   var pct=nx?clamp((win-cur[2])/(nx[2]-cur[2]),0,1)*100:100,h=topBar('記録','status'),stamps=0;
   ORDER.forEach(function(l){ALL_IDS[l].forEach(function(uid){if(unitRec(l,uid).n>0)stamps++;});});
-  h+='<section class="id-card'+((typeof perkHas==='function'?perkHas(5):rk>=RANKS.length-1)?' gold':'')+'"><button class="photo" type="button" data-icon-open aria-label="アイコンを変える">'+avatarHTML()+'<i class="photo-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button><div style="min-width:0"><span class="lbl">名前</span>'+
-     '<input id="pname" maxlength="14" value="'+esc(save.name)+'" aria-label="名前" autocomplete="off" spellcheck="false">'+
-     '<div class="cls">'+cur[0]+' ステータス'+(p?' ・ '+esc(p.jp)+'志望':'')+'</div><div class="cls-bar"><i style="width:'+pct+'%"></i></div>'+
+  h+='<section class="id-card'+((typeof perkHas==='function'?perkHas(5):rk>=RANKS.length-1)?' gold':'')+'"><button class="photo" type="button" data-tab="profile" aria-label="プロフィールを開く(アイコンや名前を変える)">'+avatarHTML()+'<i class="photo-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button><div style="min-width:0"><span class="lbl">名前</span>'+
+     '<b class="id-name" translate="no">'+esc(save.name&&save.name!=='PASSENGER'?save.name:'PASSENGER')+'</b>'+
+     '<div class="cls">'+cur[0]+' ステータス</div><div class="cls-bar"><i style="width:'+pct+'%"></i></div>'+
      '<div class="lbl" style="margin-top:6px">'+(nx?'次の「'+nx[0]+'」まで '+fmt(Math.max(0,nx[2]-win))+' マイル':'最高ステータスに到達')+'</div>'+
      '<div class="lbl st-sub">直近6ヶ月 '+fmt(win)+' マイル'+(kept?' ・ '+fmtDate(save.st.until)+' まで有効':'')+'</div></div>'+
      (save.cap?capStampHTML():'')+'</section>';
@@ -6217,6 +6400,7 @@ function recordHTML(){
      '<div class="set-row"><span class="dim" style="font-size:13px">進捗は'+(cloud.doc?'アカウントに保存されています':'この端末のブラウザに保存されます')+'</span>'+
      (confirmReset?'<span class="row2"><button class="ghost danger" type="button" data-reset-yes>消去する</button><button class="ghost" type="button" data-reset-no data-tk="やめる(取り消し)">やめる</button></span>':'<button class="ghost danger" type="button" data-reset>リセット</button>')+'</div></section>';
   h+=creditsHTML();
+  h+=skipListHTML();
   return h;
 }
 /* credits: who made the app and the services it was built with (bottom of 記録) */
@@ -6258,7 +6442,10 @@ function openIconSheet(){
       var lk=!!x[3]&&!fc&&!(typeof perkHas==='function'&&perkHas(x[3]));if(lk)anyLk=true;
       return '<button type="button" data-icon-set="'+x[0]+'" aria-pressed="'+(cur===x[0])+'" aria-label="'+x[2]+(lk?'(シルバーで解放)':fc?'(ファースト)':'')+'"'+(lk?' class="locked" disabled':fc?' class="fc-ic"':'')+'>'+avatarHTML(x[0])+(lk?'<i class="lock" aria-hidden="true">🔒</i>':'')+'</button>';}).join('')+
     '</div>'+(anyLk?'<p class="dim hint">🔒のアイコンは、シルバーになると使えます(一度なればずっと使えます)。</p>':'')+
-    (typeof fcOn==='function'&&fcOn()?'<p class="dim hint">金色のふちのアイコンは、ファーストクラスの間だけ使えます。</p>':'')+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+    (typeof fcOn==='function'&&fcOn()?'<p class="dim hint">金色のふちのアイコンは、ファーストクラスの間だけ使えます。</p>':'')+
+    '<div class="icon-photo"><label class="ghost icon-photo-btn">アルバムから写真をえらぶ<input id="iconFile" type="file" accept="image/*"></label>'+
+    '<p class="dim hint">'+(cur.indexOf('data:')===0?'今は写真をつかっています。':'お気に入りの写真を、正方形にして使えます。')+'顔が写っていない写真がおすすめです(フレンドには見えます)。</p></div>'+
+    '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 /* the first questions: 言語 → 学ぶ理由 → (仕事なら)職業 → レベル → 苦手なこと → 1日の目標 */
 function obSteps(){var s=['lang','why'];if(obDraft&&obDraft.why==='work')s.push('job');return s.concat(['level','weak','goal']);}
@@ -6302,18 +6489,19 @@ function render(){
   if(typeof applyEnVar==='function')applyEnVar();
   var main=$('main'),L=save.lang;
   rootEl.style.setProperty('--lc','var(--c-'+(view==='onboard'&&obDraft?obDraft.lang:L)+')');
-  var showTabs=(view==='home'||view==='review'||view==='record');
+  var showTabs=(view==='home'||view==='review'||view==='record'||view==='profile');
   $('tabs').hidden=!showTabs;
   if(view==='home')main.innerHTML=homeHTML();
   else if(view==='review')main.innerHTML=reviewHTML();
   else if(view==='record')main.innerHTML=recordHTML();
+  else if(view==='profile')main.innerHTML=profileHTML();
   else if(view==='picker')main.innerHTML=pickerHTML();
   else if(view==='onboard')main.innerHTML=onboardHTML();
   else if(view==='tune')main.innerHTML=tuneHTML();
   else if(view==='atc')main.innerHTML=atcHTML();
   else if(view==='scene')main.innerHTML=sceneHTML();
   else if(view==='role'&&typeof roleHTML==='function')main.innerHTML=roleHTML();
-  var TABS=['home','review','record'],pi=TABS.indexOf(PREVVIEW),nx=TABS.indexOf(view),cls='enter';
+  var TABS=['home','review','record','profile'],pi=TABS.indexOf(PREVVIEW),nx=TABS.indexOf(view),cls='enter';
   if(pi>=0&&nx>=0&&pi!==nx)cls=nx>pi?'enter-r':'enter-l';
   /* a mode change on home: the screen itself does not slide or fade (that was the stutter); the mode bar and the map carry the motion */
   else if(HOME_ANIM==='mode')cls='';
@@ -6330,9 +6518,331 @@ function render(){
   var n=dueList(L).length,b=$('dueBadge');b.textContent=n>99?'99+':n;b.hidden=n===0;
   if(typeof natTabsSync==='function')natTabsSync(showTabs,view);
 }
+
+/* ---- 搭乗券を破って出発（ミシン目の上を指でなぞった分だけ、本物の紙のように切れて垂れる）---- */
+var TEAR_TEETH=18;
+function tearHTML(uid){
+  return '<p class="dim hint tear-hint">ミシン目を右へ引っ張ると、半券が破れて出発</p>';
+}
+function tearTeethHTML(){
+  /* ミシン目の小さな穴。指が通った順に、少しずらして切れる */
+  var h='';
+  for(var i=0;i<TEAR_TEETH;i++){
+    var x=(4+i*(92/(TEAR_TEETH-1))).toFixed(2),y=((i*37)%5-2)*0.5;
+    h+='<i class="tooth" style="left:'+x+'%;margin-top:'+y.toFixed(1)+'px" data-i="'+i+'"></i>';
+  }
+  return h;
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.tear-line{position:absolute;left:0;right:0;top:0;height:30px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}'+
+    '.tear-line::before{display:none}'+
+    /* 触れる範囲を広げる（上下に余白）。見た目のミシン目はそのまま */
+    '.tear-line::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-24px}'+
+    '.tear-line .tooth{position:absolute;top:0;width:7px;height:7px;margin-left:-3.5px;margin-top:-3.5px;border-radius:50%;background:var(--sc,var(--good));opacity:0;transition:transform .2s ease,opacity .2s ease}'+
+    '.tear-fibres{position:absolute;pointer-events:none;overflow:visible}'+
+    '.tear-line .tooth.cut{transform:translateY(4px) rotate(24deg) scale(.55);opacity:0}'+
+    '.pass-stub.tearing .tooth{transition:none}'+
+    '.tear-cue{position:relative;padding:4px 12px;border-radius:999px;background:var(--surface);font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--sc,var(--good))}'+
+    '.tear-line:focus-visible{outline:3px solid currentColor;outline-offset:2px}'+
+    /* ミシン目（上の点線）は、指の左側から消えていく */
+    '.pass-stub::before{-webkit-mask-image:linear-gradient(to right,transparent calc(var(--p,0)*100%),#000 calc(var(--p,0)*100% + 1px));mask-image:linear-gradient(to right,transparent calc(var(--p,0)*100%),#000 calc(var(--p,0)*100% + 1px))}'+
+    '.tear-fall{pointer-events:none;will-change:transform,clip-path}'+
+    '.tear-core{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background:rgba(255,250,236,.5);opacity:0;transition:opacity .15s ease}'+
+    '.tear-stress{position:absolute;top:0;bottom:0;pointer-events:none;opacity:0}'+
+    '.pass-stub::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,0px);width:7px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,0));opacity:var(--seam,0)}'+
+    '.pass-stub.tear-fall::after{left:calc(var(--x,0px) - 7px);background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,0))}'+
+    '.tear-hint{text-align:center;margin:6px 4px 0}'+
+    '.lesson-scrim{position:fixed;inset:0;z-index:29;touch-action:none;background:transparent}'+
+    '.lesson-sheet{touch-action:none;overscroll-behavior:none}';
+  document.head.appendChild(st);
+})();
+function tearCutTo(band,headX){
+  /* 一度切れた穴は戻らない。左端から、いちばん遠くまで引いた所までの穴を切れたままにする */
+  var l=TEAR.bl,w=TEAR.bw,ts=band.querySelectorAll('.tooth');
+  for(var i=0;i<ts.length;i++){
+    var ax=l+(parseFloat(ts[i].style.left)/100)*w;
+    if(ax<=headX)ts[i].classList.add('cut');
+  }
+}
+function tearCutAll(band,on){
+  if(!band)return;
+  var ts=band.querySelectorAll('.tooth');
+  for(var i=0;i<ts.length;i++)ts[i].classList.toggle('cut',on);
+}
+function tearStressEl(parent,dir){
+  /* 引っ張られて白っぽくなる紙（ストレス白化）。切れ目のそばほど強く、引くほど広がる */
+  var s=document.createElement('i');
+  s.className='tear-stress';
+  s.setAttribute('aria-hidden','true');
+  var c='255,250,238';
+  s.style.background=dir==='L'
+    ?'linear-gradient(to left,rgba('+c+',.4) 0%,rgba('+c+',.14) 45%,rgba('+c+',0) 100%)'
+    :'linear-gradient(to right,rgba('+c+',.4) 0%,rgba('+c+',.14) 45%,rgba('+c+',0) 100%)';
+  parent.appendChild(s);
+  return s;
+}
+var TEAR={el:null,stub:null,clone:null,torn:null,x0:0,dx:0,bl:0,bw:300,sl:0,sw:300,sh:100,done:false};
+function tearMakeClone(stub){
+  /* 切れた左側の紙：同じ半券をもう1枚作り、そこだけ残して垂らす */
+  var cl=stub.cloneNode(true),b2=cl.querySelector('.tear-line');
+  if(b2&&b2.parentNode)b2.parentNode.removeChild(b2);
+  var oc=cl.querySelectorAll('.tear-core,.tear-stress');for(var k=0;k<oc.length;k++)oc[k].parentNode.removeChild(oc[k]);
+  cl.removeAttribute('id');cl.setAttribute('aria-hidden','true');cl.classList.add('tear-fall');
+  cl.style.position='absolute';cl.style.margin='0';cl.style.transition='none';
+  cl.style.left=stub.offsetLeft+'px';cl.style.top=stub.offsetTop+'px';
+  cl.style.width=stub.offsetWidth+'px';cl.style.height=stub.offsetHeight+'px';
+  cl.style.setProperty('--p','1');
+  stub.parentNode.appendChild(cl);
+  stub.style.transition='none';
+  stub._torn={X:0,f:0,cl:cl,core:tearCoreEl(cl),stress:tearStressEl(cl,'L'),topcore:tearCoreEl(cl)};
+  return stub._torn;
+}
+function tearStart(band,cx){
+  var stub=band.parentNode,sr=stub.getBoundingClientRect(),br=band.getBoundingClientRect();
+  TEAR.el=band;TEAR.stub=stub;TEAR.x0=cx;TEAR.dx=0;TEAR.done=false;TEAR.popN=null;TEAR.bz=null;TEAR.bzT=0;
+  TEAR.bl=br.left;TEAR.bw=br.width||300;TEAR.sl=sr.left;TEAR.sw=sr.width||300;TEAR.sh=sr.height||100;
+  /* もう破り始めていたら、その続きから。切れた紙はそのまま垂れて残っている */
+  var T=stub._torn||tearMakeClone(stub);
+  if(!stub._core)stub._core=tearCoreEl(stub);
+  if(!stub._stress)stub._stress=tearStressEl(stub,'R');
+  stub.classList.add('tearing');
+  TEAR.torn=T;TEAR.clone=T.cl;
+}
+function tearSeam(X,W,H,bow){
+  /* 切れ目はまっすぐではなく、紙の繊維のようにガタガタにする（同じ線で左右が噛み合う）。
+     1点ごとに大きさの違うギザつき＋ときどき繊維が飛び出す小さな山。
+     bow：引っ張りで切れ目が真ん中だけ少し膨らむ（紙が伸びて反っている感じ） */
+  var N=60,a=[];
+  for(var i=0;i<=N;i++){
+    /* 細かく細かくゆらぐ線にする（三角形のギザギザにすると、人工的に見えるため） */
+    var j=tearRough(i)*1.5*((i===0||i===N)?0.3:1);
+    if(bow)j+=bow*Math.sin(Math.PI*i/N);
+    a.push([Math.max(0,Math.min(W,X+j)),H*i/N]);
+  }
+  return a;
+}
+function tearRough(i){
+  /* 周期がばれない、なめらかな揺れ（-1〜1くらい）。点ごとの小さなばらつきを足す */
+  var smooth=Math.sin(i*0.91+1.3)*0.5+Math.sin(i*2.37+0.4)*0.3+Math.sin(i*5.93+2.1)*0.2;
+  var grain=(Math.abs(Math.sin(i*12.9898+3.1)*43758.5453)%1)-0.5;
+  return smooth*0.8+grain*0.3;
+}
+function tearBand(a,dx,H){
+  /* 切れ目から dx(px) 離れた帯（紙の芯が白く見える幅）。切れ目の線を往復して作る */
+  var q=[],i;
+  for(i=0;i<a.length;i++)q.push(a[i][0].toFixed(1)+'px '+a[i][1].toFixed(1)+'px');
+  for(i=a.length-1;i>=0;i--)q.push(Math.max(0,a[i][0]+dx).toFixed(1)+'px '+a[i][1].toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+function tearCoreEl(parent){
+  /* 破れた断面の、白っぽい紙の芯（繊維が見える所）。切れた側の縁だけに出す */
+  var c=document.createElement('i');
+  c.className='tear-core';
+  c.setAttribute('aria-hidden','true');
+  parent.appendChild(c);
+  return c;
+}
+function tearPolyL(a,H){
+  var q=['0px 0px'];
+  for(var i=0;i<a.length;i++)q.push(a[i][0].toFixed(1)+'px '+a[i][1].toFixed(1)+'px');
+  q.push('0px '+H.toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+function tearPolyR(a,W,H){
+  var q=[a[0][0].toFixed(1)+'px 0px',W.toFixed(1)+'px 0px',W.toFixed(1)+'px '+H.toFixed(1)+'px'];
+  for(var i=a.length-1;i>=0;i--)q.push(a[i][0].toFixed(1)+'px '+a[i][1].toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+function tearTopPts(x){
+  /* 切れた上の縁（ミシン目の所）のギザギザ。引きちぎった跡は、まっすぐではなく高さがそろわない */
+  var M=40,a=[];
+  for(var k=0;k<=M;k++)a.push([x*k/M,2+tearRough(k+200)*1.1]);
+  return a;
+}
+function tearPolyLTop(seam,W,H){
+  /* 垂れる側の形：上の縁はギザギザに切れていて、切れ目の線で右と噛み合う */
+  var top=tearTopPts(seam[0][0]),q=['0px '+top[0][1].toFixed(1)+'px'],i;
+  for(i=1;i<top.length;i++)q.push(top[i][0].toFixed(1)+'px '+top[i][1].toFixed(1)+'px');
+  for(i=0;i<seam.length;i++)q.push(seam[i][0].toFixed(1)+'px '+seam[i][1].toFixed(1)+'px');
+  q.push('0px '+H.toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+function tearBandTop(x){
+  /* 上の縁に沿った白い紙の芯の帯（厚み約2px） */
+  var top=tearTopPts(x),q=[],i;
+  for(i=0;i<top.length;i++)q.push(top[i][0].toFixed(1)+'px '+top[i][1].toFixed(1)+'px');
+  for(i=top.length-1;i>=0;i--)q.push(top[i][0].toFixed(1)+'px '+(top[i][1]+1.4).toFixed(1)+'px');
+  return 'polygon('+q.join(',')+')';
+}
+/* 垂れ具合：引いた量の二乗で重力っぽく下がる。離した後は少しだけ余計に垂れて、そこで止まる */
+function tearPose(f,sag){
+  /* 引いている間は紙が一枚のまま。切れた側は数pxだけ開いて、ほとんど元の位置にいる */
+  var g=f*f,k=sag?1:0;
+  return 'translateY('+(g*8+k*4*f).toFixed(1)+'px) rotate('+(-(g*4+k*2*f)).toFixed(2)+'deg)';
+}
+function tearPaintX(X){
+  var st=TEAR.stub,cl=TEAR.clone,W=TEAR.sw,H=TEAR.sh,T=TEAR.torn;
+  /* 切れた所より手前へは戻らない（指を戻しても、紙はくっつかない） */
+  T.X=Math.max(T.X,Math.min(W,Math.max(0,X)));
+  var x=T.X,f=W?x/W:0;
+  T.f=f;
+  st.style.setProperty('--p',f.toFixed(3));
+  var seam=tearSeam(x,W,H,6*f);
+  st.style.clipPath=tearPolyR(seam,W,H);
+  cl.style.clipPath=tearPolyLTop(seam,W,H);
+  /* 上の縁：ちぎれた跡の白い芯（切れた所だけ） */
+  if(T.topcore){T.topcore.style.clipPath=tearBandTop(seam[0][0]);T.topcore.style.opacity=f>0.01?'1':'0';}
+  /* 切れた断面の白い芯：残る側は右（+）、垂れる側は左（-）の細い帯だけ見せる */
+  var shown=f>0.01?'1':'0';
+  if(st._core){st._core.style.clipPath=tearBand(seam,3.5,H);st._core.style.opacity=shown;}
+  if(T.core){T.core.style.clipPath=tearBand(seam,-3.5,H);T.core.style.opacity=shown;}
+  /* 引っ張られた所は白く伸びる（引くほど幅が広がる。切れた側と残る側の両方） */
+  var sw=(4+16*f).toFixed(1)+'px',so=f>0.01?'1':'0';
+  if(st._stress){st._stress.style.left=x.toFixed(1)+'px';st._stress.style.width=sw;st._stress.style.opacity=so;}
+  if(T.stress){T.stress.style.left=(x-(4+16*f)).toFixed(1)+'px';T.stress.style.width=sw;T.stress.style.opacity=so;}
+  tearFibres(T,st,x,W,H,f,seam);
+  cl.style.transformOrigin=x.toFixed(1)+'px 0px';
+  cl.style.transform=tearPose(f,false);
+  st.style.setProperty('--x',x.toFixed(1)+'px');
+  cl.style.setProperty('--x',x.toFixed(1)+'px');
+  st.style.setProperty('--seam',f>0.01?'1':'0');
+  cl.style.setProperty('--seam',f>0.01?'1':'0');
+  tearCutTo(TEAR.el,TEAR.sl+x);
+  return f;
+}
+var TEAR_FIBRES=14;
+function tearFibres(T,st,x,W,H,f,seam){
+  /* まだ切れきっていない所は、紙の繊維がつながっている。
+     繊維は一本ずつ長さと切れる位置が違い、引っ張るほど1本ずつ切れて消えていく */
+  var NS='http://www.w3.org/2000/svg';
+  if(!T.fib){
+    var svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','tear-fibres');svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('width',W);svg.setAttribute('height',H);
+    svg.style.left=st.offsetLeft+'px';svg.style.top=st.offsetTop+'px';
+    svg.style.width=W+'px';svg.style.height=H+'px';
+    T.fibP=[];T.fibT=[];
+    for(var k=0;k<TEAR_FIBRES;k++){
+      var p=document.createElementNS(NS,'path');
+      p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');
+      p.setAttribute('stroke-width',(k%3===0?0.9:0.6).toFixed(1));
+      p.style.stroke='var(--core,#fffbf1)';
+      p.style.strokeOpacity='.6';
+      svg.appendChild(p);T.fibP.push(p);
+      /* 切れる位置（引いた量）。0.35〜0.95の間で、繊維ごとにバラバラ */
+      T.fibT.push(0.35+((k*0.618)%1)*0.6);
+    }
+    st.parentNode.appendChild(svg);T.fib=svg;
+  }
+  var on=f>0.02&&f<0.97;
+  T.fib.style.display=on?'block':'none';
+  if(!on)return;
+  for(var j=0;j<T.fibP.length;j++){
+    var yy=H*(0.05+((j*0.618)%1)*0.9);
+    /* この高さでの切れ目の位置に、繊維をくっつける */
+    var si=Math.max(0,Math.min(seam.length-1,Math.round(yy/H*(seam.length-1))));
+    var sx=seam[si][0];
+    var l1=2+((j*5)%4),l2=2+((j*7)%4),c=((j*13)%5-2)*1.2;
+    T.fibP[j].style.display=f<T.fibT[j]?'block':'none';
+    T.fibP[j].setAttribute('d','M'+(sx-l1).toFixed(1)+' '+yy.toFixed(1)+' Q'+(sx+c).toFixed(1)+' '+(yy+1.5).toFixed(1)+' '+(sx+l2).toFixed(1)+' '+(yy+c*0.5).toFixed(1));
+  }
+}
+function tearPaint(cx){return tearPaintX(cx-TEAR.sl);}
+function tearOff(){
+  /* 最後まで引き切った：切れた半券が、重力で下へ落ちる。止まって見えないよう、切れた瞬間に動き出す */
+  var st=TEAR.stub,cl=TEAR.clone,band=TEAR.el;
+  if(!st||!band)return;
+  var uid=band.getAttribute('data-tear');
+  if(typeof hapt==='function')hapt('ok');
+  tearFall(cl,cl?cl.style.transform:'',['translateY(74px) rotate(-22deg)','translateY(520px) rotate(-24deg)']);
+  tearFall(st,'translateY(0px) rotate(0deg)',['translateY(10px) rotate(5deg)','translateY(520px) rotate(14deg)']);
+  setTimeout(function(){
+    if(cl&&cl.parentNode)cl.parentNode.removeChild(cl);
+    closeSheet();startUnitFlight(uid);
+  },1300);
+}
+function tearFall(el,from,pose){
+  /* 0〜14%：最後の繊維が切れて、ほんの少し沈む（ease-outで最初から動く）。14〜85%：重力で加速して落ちる（ゆっくり目）。85〜100%：消える */
+  if(!el)return;
+  var gravity='cubic-bezier(.55,0,1,.45)';
+  if(!el.animate){el.style.transition='transform .8s '+gravity;el.style.transform=pose[1];el.style.opacity='0';return;}
+  el.animate([
+    {transform:from||'none',opacity:1,easing:'ease-out'},
+    {transform:pose[0],opacity:1,offset:.14,easing:gravity},
+    {transform:pose[1],opacity:1,offset:.85},
+    {transform:pose[1],opacity:0}
+  ],{duration:1300,fill:'forwards'});
+}
+document.addEventListener('touchstart',function(e){
+  var band=e.target&&e.target.closest&&e.target.closest('.tear-line');
+  if(!band||!e.touches||e.touches.length!==1)return;
+  tearStart(band,e.touches[0].clientX);
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  if(TEAR.el&&e.touches&&e.touches[0]){
+    if(e.cancelable)e.preventDefault();
+    if(TEAR.done)return;
+    var cx=e.touches[0].clientX;
+    TEAR.dx=Math.max(0,cx-TEAR.x0);
+    var f=tearPaint(cx);
+    /* ミシン目（TEAR_TEETH個）を越えるたびに一つずつ「パチッ」。既に切れている所から再開した時は鳴らさない */
+    var nT=Math.max(2,TEAR_TEETH);
+    var thr=function(k){return 0.04+k*0.92/(nT-1)-0.005;};
+    if(TEAR.popN==null){TEAR.popN=0;while(TEAR.popN<nT&&f>=thr(TEAR.popN))TEAR.popN++;}
+    while(TEAR.popN<nT&&f>=thr(TEAR.popN)){TEAR.popN++;try{tearPop();}catch(e){}}
+    /* 紙を引っ張っている間の小刻みな振動: 2.5%進むごと（70ms以上あけて）に30msの細かい振動 */
+    if(TEAR.bz==null){TEAR.bz=f;TEAR.bzT=0;}
+    var nowT=Date.now();
+    if(f-TEAR.bz>=0.025&&nowT-TEAR.bzT>=70){TEAR.bz=f;TEAR.bzT=nowT;try{if(typeof hapShort==='function')hapShort(30);}catch(e){}}
+    if(f>=0.985){TEAR.done=true;tearOff();}
+    return;
+  }
+  /* 後ろの画面を触らせない（レッスン表示中の透明な部分） */
+  if(e.cancelable&&e.target&&e.target.closest&&e.target.closest('[data-lesson-scrim]'))e.preventDefault();
+},{passive:false});
+function tearRelease(){
+  /* 途中で離しても戻さない。切れた紙は少しだけ垂れて止まり、その角度のまま残る */
+  var T=TEAR.torn;
+  if(T&&!TEAR.done&&T.X>0){
+    if(T.cl){T.cl.style.transition='transform .9s cubic-bezier(.3,.6,.4,1)';T.cl.style.transform=tearPose(T.f,true);}
+  }
+  TEAR.el=null;TEAR.stub=null;TEAR.clone=null;TEAR.torn=null;TEAR.done=false;
+}
+document.addEventListener('touchend',function(){tearRelease();},{passive:true});
+document.addEventListener('touchcancel',function(){tearRelease();},{passive:true});
+document.addEventListener('keydown',function(e){
+  var band=e.target&&e.target.closest&&e.target.closest('.tear-line');
+  if(band&&(e.key==='Enter'||e.key===' ')){e.preventDefault();closeSheet();startUnitFlight(band.getAttribute('data-tear'));}
+});
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  /* 支援技術のダブルタップなど（detail=0）だけ、クリックで破る */
+  var band=t.closest('.tear-line');
+  if(band&&e.detail===0){closeSheet();startUnitFlight(band.getAttribute('data-tear'));return;}
+  /* 上の、重なっていない部分を押すと、前の画面に戻る */
+  if(t.closest('[data-lesson-scrim]'))closeSheet();
+});
+/* ---- 記録タブ：飛び級できるレッスン ---- */
+function skipListHTML(){
+  var L=save.lang,ids=Object.keys(UNITS[L]||{}).filter(function(uid){return skipEligible(L,uid);}).slice(0,8);
+  if(!ids.length)return '';
+  return '<section class="card mode skip-list" aria-label="飛び級"><span class="lbl">SKIP ・ 飛び級</span><h2 class="jh">飛び級できるレッスン</h2>'+
+    '<p class="dim">知っているレッスンは、飛び級テストに挑戦して飛ばせます。</p>'+
+    ids.map(function(uid){return '<div class="skip-row" style="margin-top:8px"><span style="display:block;font-weight:700;margin-bottom:4px">'+esc(unitTitle(uid))+'</span>'+skipBtnHTML(L,uid)+'</div>';}).join('')+
+    '</section>';
+}
 /* ================= HOME: hero route map + itinerary ================= */
 var pendingFly=null,MAP=null,MODEPREV=null,HOME_ANIM='first',DOTC={},MAPVIEW=null; /* MAPVIEW: the camera and the plane as last drawn (map units): a mode switch glides from there */
-function cityFor(L,i){var c=CITIES[L];return c[((i%c.length)+c.length)%c.length];}
+/* 駅 i の街。CITY_UID がある言語は駅のidで決め、番号がずれても街はずれない（id がない駅は前の駅の街）。 */
+function cityFor(L,i,ids){
+  var m=CITY_UID&&CITY_UID[L],c=CITIES[L];
+  if(m){ids=ids||pathIds(L);
+    for(var k=Math.min(i,ids.length-1);k>=0;k--){if(m[ids[k]])return m[ids[k]];}
+    for(k=Math.max(i+1,0);k<ids.length;k++){if(m[ids[k]])return m[ids[k]];}
+  }
+  return c[((i%c.length)+c.length)%c.length];
+}
 function posKey(L){return L+'-'+save.mode;}
 /* where the plane is on the path (-1: Tokyo). The path can get shorter (another job, an exam goal), so a place past its end is not used */
 function curPos(L){var p=save.pos&&save.pos[posKey(L)];return typeof p==='number'&&p<pathIds(L).length?p:-1;}
@@ -6418,6 +6928,7 @@ function homeHTML(){
   }
   var secs=pathSections(L),done=unitsDone(L,ids),total=ids.length,nextId=nextPathUnit(L),ni=Math.max(0,ids.indexOf(nextId));
   var nc=cityFor(L,ni),cp=curPos(L),from=cp>=0?cityFor(L,cp):TOKYO,dist=Math.round(haversine(from,nc));
+  h+='<div class="ipad-langs">'+heroLangs()+'</div>';
   h+='<section class="hero" id="hero"><div class="hero-in" id="heroIn"><canvas id="map" class="mapcv" role="img" aria-label="'+esc(LG.name)+'のルートマップ。次の目的地は'+esc(nc[1])+'"></canvas>'+
      '<div class="hud"><div class="hud-l"><span class="lbl">NEXT STOP ・ '+esc(LG.name)+'</span><b class="mono">'+flapHTML(nc[0],anim)+'</b><small>'+esc(nc[1])+' ・ '+esc(unitTitle(nextId))+'</small></div>'+
      '<div class="hud-r"><span class="lbl">到着</span><b class="mono">'+done+'<small>/'+total+'</small></b><span class="gate mono">GATE '+esc(gateNo(L,nextId))+' ・ '+esc(flightNo(L,nextId))+'</span>'+(hidOn('plate')?'<span class="plate mono">SKYLARK</span>':'')+'</div></div>'+
@@ -6456,7 +6967,7 @@ function sceneSheetHTML(L,uid){
 function openNodeSheet(uid){
   var L=save.lang;
   if(typeof examLockSheet==='function'&&examLockSheet(L,uid))return;
-  $('sheetHost').innerHTML='<div class="sheet plain print" role="dialog" aria-label="レッスンの詳細"><div class="sheet-in">'+(isScene(L,uid)?sceneSheetHTML(L,uid):passHTML(L,uid))+
+  $('sheetHost').innerHTML='<div class="lesson-scrim" data-lesson-scrim></div><div class="sheet plain print lesson-sheet" role="dialog" aria-label="レッスンの詳細"><div class="sheet-in">'+(isScene(L,uid)?sceneSheetHTML(L,uid):passHTML(L,uid))+
     '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 
@@ -6485,6 +6996,9 @@ function segPoint(a,b,t){
   var mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,c={x:mx-dy*0.18,y:my+dx*0.18-len*0.08};
   var u=1-t;return {x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y,c:c,dx:2*u*(c.x-a.x)+2*t*(b.x-c.x),dy:2*u*(c.y-a.y)+2*t*(b.y-c.y)};
 }
+/* 地図を指で動かせる範囲: 路線の端から 3cm（CSSの96dpi基準で113px）まで。それ以上は動かない */
+var PAN_EXTRA_PX=3*96/2.54;
+function panRange(M){var s=M.s;return [(M.cam.x-M.panHi)*s,(M.cam.x-M.panLo)*s];}
 function mapMount(){
   var ind=document.querySelector('.modesw-ind');
   if(ind&&MODEPREV&&MODEPREV!==save.mode){requestAnimationFrame(function(){requestAnimationFrame(function(){ind.className='modesw-ind '+save.mode+' mv';clearTimeout(ind._mvT);ind._mvT=setTimeout(function(){ind.classList.remove('mv');},520);});});}
@@ -6494,7 +7008,7 @@ function mapMount(){
   if(MAP&&MAP.raf)cancelAnimationFrame(MAP.raf);
   if(!cv||!hero)return;
   var L=save.lang,R=REGIONS[L],ids=pathIds(L),cw=hero.clientWidth||360;
-  var pts=ids.map(function(id,i){var c=cityFor(L,i);return proj(L,c[2],c[3]);});
+  var pts=ids.map(function(id,i){var c=cityFor(L,i,ids);return proj(L,c[2],c[3]);});
   var bx=[1e9,-1e9,1e9,-1e9];pts.forEach(function(p){bx[0]=Math.min(bx[0],p.x);bx[1]=Math.max(bx[1],p.x);bx[2]=Math.min(bx[2],p.y);bx[3]=Math.max(bx[3],p.y);});
   var pw=Math.max(bx[1]-bx[0],40),ph=Math.max(bx[3]-bx[2],40),padx=pw*0.16+8,pady=ph*0.2+14;
   var bw=pw+2*padx,bh=ph+2*pady+40;
@@ -6547,6 +7061,8 @@ function mapMount(){
   MAP={cv:cv,ctx:cv.getContext('2d'),dpr:dpr,cw:cw,ch:heroH,s:s,L:L,R:R,ids:ids,pts:pts,tk:tk,next:nextI,dots:dots,cam:cam0,cam0:cam0,cam1:cam1,fly:fly,
        acc:cssVar('--c-'+L),plane:new Path2D(PLANE_D),t0:performance.now(),reveal:(anim==='lang'||anim==='first')&&!reduceMotion,route:(anim&&!reduceMotion)?performance.now()+(anim==='mode'?0:250):0,raf:0,cache:null};
   MAP.glide=glide;
+  /* 路線の左右の端（見えている幅の中心が動ける範囲）を、3cm ぶんだけ広げて止める */
+  (function(){var a=X0+vw/2,b=X1-vw/2,ex=PAN_EXTRA_PX/s;MAP.panLo=Math.min(a,b)-ex;MAP.panHi=Math.max(a,b)+ex;})();
   /* the plane rises up into the map when it opens (not after a language switch) */
   MAP.riseT=(!reduceMotion&&anim!=='lang')?performance.now():0;
   cv.onclick=function(ev){
@@ -6562,7 +7078,7 @@ function mapMount(){
    The offset is estimated from the longitude: 15 degrees per hour. */
 function tzTipHide(){var t=document.getElementById('tzTip');if(t)t.remove();}
 function showTzTip(L,i,p){
-  var M=MAP;if(!M||!M.cv)return;var c=cityFor(L,i);
+  var M=MAP;if(!M||!M.cv)return;var c=cityFor(L,i,M.ids);
   tzTipHide();
   var off=Math.round(c[3]/15),d=off-9,now=new Date(),h=(now.getUTCHours()+off+48)%24,mi=String(now.getUTCMinutes()).padStart(2,'0');
   var diff=d>0?'東京より'+d+'時間進んでいます':d<0?'東京より'+(-d)+'時間遅れています':'東京と同じ時間です';
@@ -6584,6 +7100,7 @@ function mapFrame(){
   /* after a mode switch the camera eases from where it was to the new place (900ms, no lag) */
   var gl=M.glide,ge=1;
   if(gl){var gt=clamp((now-gl.t0)/900,0,1);ge=gt<.5?4*gt*gt*gt:1-Math.pow(-2*gt+2,3)/2;if(!F2)M.cam={x:gl.cam0.x+(M.cam0.x-gl.cam0.x)*ge,y:gl.cam0.y+(M.cam0.y-gl.cam0.y)*ge};if(gt>=1)M.glide=null;}
+  if(M.panLo!=null){var pr=panRange(M);M.panX=clamp(M.panX||0,pr[0],pr[1]);}
   var cx=M.cam.x-(M.panX||0)/s,cy=M.cam.y+mapCY(M);
   function SX(x){return (x-cx)*s+cw/2;}function SY(y){return (y-cy)*s+ch/2;}
   g.setTransform(M.dpr,0,0,M.dpr,0,0);
@@ -6627,9 +7144,9 @@ function mapFrame(){
     else if(dn){g.fillStyle=M.acc;g.beginPath();g.arc(x,y,3.6*dk,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;g.stroke();}
     else{g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x,y,2.2*dk,0,6.283);g.fill();}
     /* 試作「都市名」: 空港の横に、都市名（日本語）を小さく出す（次の目的地は黄色の大きい表示があるので出さない） */
-    if(i!==M.next&&typeof gimmickOn==='function'&&gimmickOn('citynames')){var cn=cityFor(L,i)[1],lw=cn.length*11+6,lx=x+6,ly=y-6,lr={x:lx,y:ly,w:lw,h:13},clash=lbR.some(function(q){return lr.x<q.x+q.w&&q.x<lr.x+lr.w&&lr.y<q.y+q.h&&q.y<lr.y+lr.h;});if(!clash&&!(M.next>=0&&SX(pts[M.next].x)>lx-16&&SX(pts[M.next].x)<lx+lw&&Math.abs(SY(pts[M.next].y)-y)<22)){lbR.push(lr);g.font='600 10px system-ui,sans-serif';g.textAlign='left';g.lineJoin='round';g.strokeStyle='rgba(10,14,26,.85)';g.lineWidth=3;g.strokeText(cn,lx,y+3);g.fillStyle=dn?'rgba(255,255,255,.95)':'rgba(255,255,255,.7)';g.fillText(cn,lx,y+3);}}
+    if(i!==M.next&&typeof gimmickOn==='function'&&gimmickOn('citynames')){var cn=cityFor(L,i,M.ids)[1],lw=cn.length*11+6,lx=x+6,ly=y-6,lr={x:lx,y:ly,w:lw,h:13},clash=lbR.some(function(q){return lr.x<q.x+q.w&&q.x<lr.x+lr.w&&lr.y<q.y+q.h&&q.y<lr.y+lr.h;});if(!clash&&!(M.next>=0&&SX(pts[M.next].x)>lx-16&&SX(pts[M.next].x)<lx+lw&&Math.abs(SY(pts[M.next].y)-y)<22)){lbR.push(lr);g.font='600 10px system-ui,sans-serif';g.textAlign='left';g.lineJoin='round';g.strokeStyle='rgba(10,14,26,.85)';g.lineWidth=3;g.strokeText(cn,lx,y+3);g.fillStyle=dn?'rgba(255,255,255,.95)':'rgba(255,255,255,.7)';g.fillText(cn,lx,y+3);}}
   }
-  if(M.next>=0&&M.next<shown+1){var np=pts[M.next],nc=cityFor(L,M.next);g.fillStyle='#ffcf26';g.textAlign='center';g.font='700 11px "B612 Mono",monospace';g.fillText(nc[0],SX(np.x),SY(np.y)-14);}
+  if(M.next>=0&&M.next<shown+1){var np=pts[M.next],nc=cityFor(L,M.next,M.ids);g.fillStyle='#ffcf26';g.textAlign='center';g.font='700 11px "B612 Mono",monospace';g.fillText(nc[0],SX(np.x),SY(np.y)-14);}
   /* plane */
   var pos,ang=-0.6,curI=curPos(L);
   if(F2){
@@ -6696,9 +7213,12 @@ var GIMMICK_DEF=[
   {k:'pan',c:'all',t:'地図を左右になぞって動かせる（指を離すと戻る）'},
   {k:'bigdot',c:'all',t:'空港の点を大きくして、押しやすくする'},
   {k:'hoverpv',c:'all',t:'PCでは、空港にマウスを乗せるとレッスンの内容をプレビュー'},
-  {k:'citynames',c:'all',t:'空港の横に都市名を出す'}
+  {k:'citynames',c:'all',t:'空港の横に都市名を出す'},
+  {k:'island',c:'all',t:'レッスン中も画面の上に島（アプリ・iPhone）：飛行機が吸い込まれて入り、答えるたびに数字が進む'},
+  {k:'stamp',c:'all',t:'レッスンを終えると、都市のスタンプがぺたっと押される'},
+  {k:'bankpay',c:'all',t:'アプリ版：英検の級は買い切りで開く（App Store の購入）。オフにすると、全部の級が開いたまま'}
 ];
-var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
+var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});/* 試作（大胆）は初期状態でオフ。試作ルームでオンにできる */all.bigmap=false;all.pagemap=false;return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
 var GMK={flip:'',flipT:0};
 /* 保存されていない項目は「オン」（チェックを外したものだけ false になる） */
 function gimmickOn(k){return !!(BF_GM&&GIMMICK[k]!==false);}
@@ -6819,16 +7339,129 @@ if(BF_SIM){if(document.readyState==='loading')document.addEventListener('DOMCont
 
 /* ---- レッスンの前後の演出（flight開始・レッスン完了から呼ばれる） ---- */
 function gimmickOverlay(){var o=document.createElement('div');o.setAttribute('aria-hidden','true');o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483500;overflow:hidden';document.body.appendChild(o);return o;}
-/* 搭乗券: レッスンを始めたとき、下から出てきて少し傾く */
+/* 紙を破る音: ザラッとしたノイズ（効果音オフのときは鳴らない）。g は音量 */
+function tearSound(g){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.3),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.4)*(Math.random()<0.55?1:0.25);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();
+    s.buffer=b;f.type='highpass';f.frequency.value=1600;gn.gain.value=(g===undefined?0.32:g);
+    s.connect(f);f.connect(gn);gn.connect(a.destination);s.start();
+  }catch(e){}
+}
+/* 切り口: 上から下へ、少しずつずれるギザギザの線 */
+function ticketCut(H,cut){
+  var pts=[],y=0,k=0;
+  while(y<H-4){pts.push({x:cut+(k%2?2.6:-2.6)*(0.5+Math.random()*0.8),y:y});y+=6+Math.random()*4;k++;}
+  pts.push({x:cut+(Math.random()-0.5)*3,y:H});
+  return pts;
+}
+/* 紙の形（本体 or 半券）。切れ込み（ミシン目の名残）。withRim のときだけ切り口の白い紙の芯を描く */
+function ticketSVG(uid,W,H,pts,part,withRim){
+  var f=function(p){return p.x.toFixed(1)+' '+p.y.toFixed(1);};
+  var edge=pts.map(function(p){return 'L'+f(p);}).join(' ');
+  var shape;
+  if(part==='main')shape='M0 0 '+edge+' L0 '+H+' Z';
+  else{
+    var back=pts.slice(0,-1).reverse().map(function(p){return 'L'+f(p);}).join(' ');
+    shape='M'+f(pts[0])+' L'+W+' 0 L'+W+' '+H+' L'+f(pts[pts.length-1])+' '+back+' Z';
+  }
+  var rim='M'+f(pts[0])+' '+pts.slice(1).map(function(p){return 'L'+f(p);}).join(' ');
+  var notches=pts.filter(function(p,i){return i%2===0;}).map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.7" fill="#000"/>';}).join('');
+  var defs='<defs><linearGradient id="'+uid+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+W+'" y2="'+H+'"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
+    '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask>'+
+    '<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .3 -.06" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+defs+
+    '<path d="'+shape+'" fill="url(#'+uid+'g)" mask="url(#'+uid+'m)"/>'+
+    '<path d="'+shape+'" fill="#000" filter="url(#'+uid+'n)" mask="url(#'+uid+'m)"/>'+
+    (withRim?'<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/>':'')+'</svg>';
+}
+/* 本体の文字と、半券の文字（バーコード入り） */
+function ticketMainTxt(cut,name){
+  return '<div style=\'position:absolute;left:16px;top:14px;width:'+(cut-32)+'px;color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace\'><div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+name+'</div></div>'+
+    '<div style=\'position:absolute;left:16px;bottom:11px;color:#1a1400;font:700 9px/1 "B612 Mono",monospace;letter-spacing:.14em;opacity:.7\'>BF223 ・ ECONOMY</div>';
+}
+function ticketBarcode(){
+  var seed=7,x=0,bars='',on=true;
+  while(x<72){seed=(seed*9301+49297)%233280;var bw=1+Math.floor(seed/233280*3);if(on)bars+='<rect x="'+x+'" y="0" width="'+bw+'" height="24" fill="#1a1400"/>';x+=bw;on=!on;}
+  return '<svg width="72" height="24" viewBox="0 0 72 24" style="display:block">'+bars+'</svg>';
+}
+function ticketStubTxt(cut){
+  return '<div style=\'position:absolute;left:'+(cut+6)+'px;right:6px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1400;font:700 11px/1.4 "B612 Mono",monospace\'><div style="font-size:9px;letter-spacing:.2em">GATE</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">A1</div><div style="margin-top:2px">SEAT 1A</div><div style="margin-top:6px">'+ticketBarcode()+'</div></div>';
+}
+/* 搭乗券: 下から出てきて、点線の上を指でなぞると切れる。指を離すと残りは自動で切れる。
+   切れた部分は少しずつずれて、半券はひらひら落ちる */
 function gimmickTicketFx(){
   if(reduceMotion||!document.body.animate)return;
-  var o=gimmickOverlay(),t=document.createElement('div');
-  var w=Math.min(300,innerWidth-40);
-  t.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;margin-left:-'+(w/2)+'px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#f6e7b4,#d4af37);color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace;box-shadow:0 12px 30px rgba(0,0,0,.45)';
-  t.innerHTML='<div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+(LANGS[save.lang]?LANGS[save.lang].name:'')+'</div><div>GATE A1 ・ SEAT 1A</div>';
-  o.appendChild(t);
-  var a=t.animate([{transform:'translateY(60px) rotate(-8deg)',opacity:0},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.45},{transform:'translateY(-10px) rotate(0deg)',opacity:1,offset:.7},{transform:'translateY(-40px)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)'});
-  a.onfinish=function(){o.remove();};
+  var o=gimmickOverlay(),w=Math.min(300,innerWidth-40),H=118,cut=Math.round(w*0.7),pts=ticketCut(H,cut),id='tk'+Math.random().toString(36).slice(2,7);
+  var name=LANGS[save.lang]?LANGS[save.lang].name:'';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;height:'+H+'px;margin-left:-'+(w/2)+'px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));pointer-events:auto;touch-action:none;cursor:grab';
+  function layer(part,k,rim,txt){var d=document.createElement('div');d.style.cssText='position:absolute;inset:0';d.innerHTML=ticketSVG(id+part+k,w,H,pts,part,rim)+txt;wrap.appendChild(d);return d;}
+  var mB=layer('main','b',false,ticketMainTxt(cut,name)),sB=layer('stub','b',false,ticketStubTxt(cut)),mT=layer('main','t',true,ticketMainTxt(cut,name)),sT=layer('stub','t',true,ticketStubTxt(cut));
+  var fib=document.createElementNS('http://www.w3.org/2000/svg','svg'),fpath=document.createElementNS('http://www.w3.org/2000/svg','path');
+  fib.setAttribute('width',w);fib.setAttribute('height',H);fib.setAttribute('viewBox','0 0 '+w+' '+H);fib.style.cssText='position:absolute;left:0;top:0;overflow:visible;pointer-events:none';
+  fpath.setAttribute('fill','none');fpath.setAttribute('stroke','#fffaf0');fpath.setAttribute('stroke-width','.8');fpath.setAttribute('stroke-linecap','round');
+  fib.appendChild(fpath);wrap.appendChild(fib);
+  o.appendChild(wrap);
+  var Y=0,state='ready',drag=false,lastSnd=0,lastStep=0;
+  function paint(){
+    var r=Y/H,dx=10*r,th=5*r,dy=2*r,y=Y.toFixed(1);
+    mT.style.clipPath=sT.style.clipPath='inset(0px 0px calc(100% - '+y+'px) 0px)';
+    mB.style.clipPath=sB.style.clipPath='inset('+y+'px 0px 0px 0px)';
+    sT.style.transformOrigin=cut+'px '+y+'px';
+    sT.style.transform='translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) rotate('+th.toFixed(2)+'deg)';
+    /* 切れ目の前線に残る紙の繊維（引っ張られて伸び、限界で切れる） */
+    var d='';
+    if(Y>0&&Y<H&&dx<=7){for(var k=-2;k<=2;k++){var x0=cut+k*5+(k%2?1:-1)*0.8;d+='M'+x0.toFixed(1)+' '+y+' Q'+(x0+dx/2).toFixed(1)+' '+(Y+2.5).toFixed(1)+' '+(x0+dx).toFixed(1)+' '+y+' ';}}
+    fpath.setAttribute('d',d);
+  }
+  function setY(v){
+    v=Math.max(0,Math.min(H,v));if(v<=Y)return;
+    var prev=Y;Y=v;paint();
+    if(Math.floor(Y/12)!==Math.floor(prev/12)&&Date.now()-lastSnd>50){lastSnd=Date.now();tearSound(0.1);}
+    if(Math.floor(Y/36)!==Math.floor(prev/36))hapt('tap');
+  }
+  function complete(){
+    if(state==='done')return;state='done';setY(H);fib.style.display='none';
+    sT.animate([{transform:sT.style.transform,opacity:1},{transform:'translate(18px,-4px) rotate(9deg)',opacity:1,offset:.18},{transform:'translate(40px,170px) rotate(26deg)',opacity:0}],{duration:1100,easing:'cubic-bezier(.45,0,.85,.4)',fill:'both'});
+    mT.animate([{transform:'translateX(0)'},{transform:'translateX(-2.5px) rotate(-.6deg)',offset:.3},{transform:'translateX(0)'}],{duration:260});
+    tearSound(0.34);vibeSeq([['big',0],['tap',90]]);
+    setTimeout(function(){try{wrap.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=function(){o.remove();};}catch(e){o.remove();}},1000);
+  }
+  function finishTear(){
+    if(state!=='ready')return;state='tearing';
+    var from=Y,t0=performance.now(),dur=Math.max(260,(H-from)*6);
+    (function step(now){
+      var k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      setY(from+(H-from)*e);
+      if(k<1&&o.isConnected)requestAnimationFrame(step);else complete();
+    })(t0);
+  }
+  function loc(e){var r=wrap.getBoundingClientRect();return {x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*H/r.height};}
+  var hint=document.createElement('div');
+  hint.textContent='点線をなぞって切る ✂';
+  hint.style.cssText='position:absolute;left:50%;bottom:calc(18% - 34px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,20,36,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap';
+  o.appendChild(hint);
+  hint.animate([{opacity:0},{opacity:1}],{delay:700,duration:400,fill:'backwards'});
+  wrap.addEventListener('pointerdown',function(e){
+    if(state!=='ready')return;var p=loc(e);if(Math.abs(p.x-cut)>44)return;
+    drag=true;try{wrap.setPointerCapture(e.pointerId);}catch(_){}
+    hint.remove();e.preventDefault();
+  });
+  wrap.addEventListener('pointermove',function(e){
+    if(!drag||state!=='ready')return;var p=loc(e);
+    if(Math.abs(p.x-cut)<=60)setY(p.y);
+  });
+  function endDrag(){if(!drag)return;drag=false;if(state==='ready'&&Y>0)finishTear();}
+  wrap.addEventListener('pointerup',endDrag);wrap.addEventListener('pointercancel',endDrag);
+  /* 最初に出てくる動き（ここでは切らない）→ 指で切るのを待つ */
+  wrap.animate([{transform:'translateY(60px) rotate(0deg)',opacity:0,easing:'cubic-bezier(.2,.8,.2,1)'},{transform:'translateY(0)',opacity:1}],{duration:900,fill:'forwards'});
+  paint();
+  /* 9秒触られなければ自動で切る。何があっても16秒で消す */
+  setTimeout(function(){if(state==='ready'&&Y===0){hint.remove();finishTear();}},9000);
+  setTimeout(function(){if(o.isConnected)o.remove();},16000);
 }
 /* シャンパン: 金の泡が下から上がる */
 function gimmickChampagne(){
@@ -6848,14 +7481,164 @@ function gimmickShake(){
   if(!h||reduceMotion||!h.animate)return;
   h.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(4px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'translate(0,0)'}],{duration:480,easing:'ease-out'});
 }
+/* ---- アプリの中の島（Dynamic Island の見た目）: アプリを開いている間も出す ---- */
+var ISL={on:false,total:0,done:0,dest:''};
+function gimmickIslandOK(){return gimmickOn('island')&&(BF_APP||BF_SIM)&&!reduceMotion&&!!document.body.animate;}
+/* 本物の島（画面の上の真ん中）の位置。アプリの中に島は作らず、本物の島に合わせて動かす */
+function islandTarget(){return {x:innerWidth/2,y:29.5};}
+function gimmickIslandStart(){
+  if(!gimmickIslandOK()||ISL.on||!F)return;
+  ISL.on=true;ISL.total=Math.max(1,F.queue.length);ISL.done=0;ISL.dest=liveState().dest||'';
+}
+/* 白い大きな飛行機（離陸の演出）が、本物の島に吸い込まれる */
+function gimmickFlyToIsland(pl){
+  if(!ISL.on||!pl||!pl.animate)return;
+  var r=pl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var t=islandTarget(),dx=t.x-cx,dy=t.y-cy;
+  pl.style.animation='none';
+  pl.animate([
+    {transform:'translate(-50%,-50%) rotate(-90deg) scale(1)',opacity:1},
+    {transform:'translate(calc(-50% + '+(dx*0.55)+'px),calc(-50% + '+(dy*0.55-40)+'px)) rotate(-70deg) scale(.7)',opacity:1,offset:.6},
+    {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) rotate(-60deg) scale(.12)',opacity:0}
+  ],{duration:1000,delay:150,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'});
+}
+/* 答えるたび: 進み具合は本物の島（ライブアクティビティ）に送られる（liveUpdate） */
+function gimmickIslandStep(){
+  if(!ISL.on||!F)return;
+  ISL.total=Math.max(1,F.queue.length);ISL.done=Math.min(F.idx,ISL.total);
+}
+/* 着陸: 本物の島に「着陸」と出す（終わりは completeLesson が少し待ってから消す） */
+function gimmickIslandDone(){
+  if(!ISL.on)return;ISL.on=false;
+  gimmickIslandLanding();
+  if(BF_APP)ownCall('LiveActivity','update',{done:ISL.total,goal:ISL.total,dest:ISL.dest,phase:'着陸 🛬'}).catch(function(){});
+}
+/* 正解: 連続正解は島の下に雲が流れる / 間違い: 島に「もう一回！」と出す */
+function gimmickIslandJudge(ok){
+  /* 振動は fxGood / fxBad 側で鳴らす（二重にしない） */
+  if(!ISL.on)return;
+  if(ok){
+    if(F&&F.combo>=3)gimmickIslandTrail();
+    /* the plane flashes gold on the real island for a moment, then goes back */
+    if(BF_APP){ownCall('LiveActivity','update',Object.assign(liveState(),{hit:true})).catch(function(){});setTimeout(function(){if(ISL.on)liveUpdate();},650);}
+  }
+  if(!ok&&BF_APP){
+    ownCall('LiveActivity','update',Object.assign(liveState(),{phase:'もう一回！'})).catch(function(){});
+    setTimeout(function(){if(ISL.on)liveUpdate();},1500);
+  }
+}
+/* 連続正解: 本物の島の下に、白い雲が流れ落ちる */
+function gimmickIslandTrail(){
+  if(!ISL.on||!document.body.animate)return;
+  var t=islandTarget();
+  for(var i=0;i<3;i++){(function(i){
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');
+    var sz=8+i*3;
+    d.style.cssText='position:fixed;left:'+(t.x-sz/2+(i-1)*6)+'px;top:'+(52+i*4)+'px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;z-index:2147483449;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.6);opacity:.85';
+    document.body.appendChild(d);
+    var a=d.animate([{transform:'translate(0,0) scale(1)',opacity:.85},{transform:'translate('+((i-1)*8)+'px,'+(26+i*8)+'px) scale(1.5)',opacity:0}],{duration:800+i*120,delay:i*90,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){d.remove();};
+  })(i);}
+}
+/* 着陸（C）: 島から光の輪が広がり、光の筋が放射状に伸びて、白いダストが舞い落ちる */
+function gimmickIslandLanding(){
+  if(!document.body.animate||reduceMotion)return;
+  var t=islandTarget();
+  var ring=document.createElement('div');ring.setAttribute('aria-hidden','true');
+  ring.style.cssText='position:fixed;left:'+(t.x-30)+'px;top:'+(t.y-30)+'px;width:60px;height:60px;border-radius:50%;border:3px solid #ffcf26;box-shadow:0 0 18px rgba(255,207,38,.8);pointer-events:none;z-index:2147483449;';
+  document.body.appendChild(ring);
+  var ra=ring.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(5)',opacity:0}],{duration:950,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  ra.onfinish=function(){ring.remove();};
+  for(var i=0;i<12;i++){(function(i){
+    var ang=i*30,ray=document.createElement('div');ray.setAttribute('aria-hidden','true');
+    ray.style.cssText='position:fixed;left:'+(t.x-1.5)+'px;top:'+(t.y-22)+'px;width:3px;height:44px;border-radius:2px;background:linear-gradient(#fff6c2,rgba(255,207,38,0));pointer-events:none;z-index:2147483449;transform-origin:50% 100%;transform:rotate('+ang+'deg) translateY(-6px);opacity:0';
+    document.body.appendChild(ray);
+    var a=ray.animate([{transform:'rotate('+ang+'deg) translateY(-6px) scaleY(.2)',opacity:1},{transform:'rotate('+ang+'deg) translateY(-30px) scaleY(1.3)',opacity:0}],{duration:820,delay:60,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){ray.remove();};
+  })(i);}
+  for(var j=0;j<8;j++){(function(j){
+    var ang=j*45*Math.PI/180,dist=46+(j%3)*14,dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist*0.6+26,sz=5+(j%2)*3;
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');
+    d.style.cssText='position:fixed;left:'+(t.x-sz/2)+'px;top:'+(t.y-sz/2)+'px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7);pointer-events:none;z-index:2147483449;opacity:.9';
+    document.body.appendChild(d);
+    var a=d.animate([{transform:'translate(0,0) scale(1)',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) scale(1.6)',opacity:0}],{duration:900+j*40,delay:120+j*20,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){d.remove();};
+  })(j);}
+}
+/* 途中でやめたとき: 白い飛行機が本物の島から下へ戻っていく */
+function gimmickIslandReturn(){
+  if(!ISL.on)return;ISL.on=false;
+  if(!document.body.animate||reduceMotion)return;
+  var t=islandTarget();
+  var p=document.createElement('div');p.setAttribute('aria-hidden','true');
+  p.innerHTML='<svg viewBox="-20 -14 36 28" width="58" height="45" style="display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))"><path d="'+PLANE_D+'" fill="#fff"/></svg>';
+  p.style.cssText='position:fixed;left:-29px;top:-22px;z-index:2147483460;pointer-events:none;will-change:transform';
+  document.body.appendChild(p);
+  var ex=innerWidth/2,ey=innerHeight*0.85,dx=ex-t.x,dy=ey-t.y;
+  var a=p.animate([
+    {transform:'translate('+t.x+'px,'+t.y+'px) rotate(-60deg) scale(.4)',opacity:0},
+    {transform:'translate('+(t.x+dx*0.4)+'px,'+(t.y+dy*0.4+20)+'px) rotate(-80deg) scale(.9)',opacity:1,offset:.35},
+    {transform:'translate('+ex+'px,'+ey+'px) rotate(-100deg) scale(.9)',opacity:0}
+  ],{duration:900,easing:'ease-in-out',fill:'forwards'});
+  a.onfinish=function(){p.remove();};
+}
+function gimmickIslandRemove(){ISL.on=false;}
+/* 白い大きな飛行機（離陸の演出）が、島に吸い込まれる。着いたら島が現れる */
+/* 島が現れて、ぽんと弾む */
+/* 答えるたび: 数字がパラッと変わり、飛行機が跳ねる */
+/* 着陸: 島が広がって「着陸」と出て、消える */
+/* 正解: 島がぷくっと広がって戻る / 間違い: 島がぷるっと揺れる */
+/* マイル: 島の下から「+ マイル」がふわっと上がる（レッスン完了） */
+function gimmickIslandMiles(n){
+  vibeSeq([['tap',500],['tap',640],['tap',780]]);
+  if(!gimmickOn('island')||!(BF_APP||BF_SIM)||reduceMotion||!document.body.animate||!n)return;
+  var o=gimmickOverlay(),t=document.createElement('div');
+  t.textContent='+'+n+' マイル';
+  t.style.cssText='position:absolute;left:50%;top:70px;font:900 22px/1 system-ui,-apple-system,sans-serif;color:#ffcf26;text-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;opacity:0';
+  o.appendChild(t);
+  var a=t.animate([
+    {opacity:0,transform:'translate(-50%,0) scale(.6)'},
+    {opacity:1,transform:'translate(-50%,-10px) scale(1.1)',offset:.25},
+    {opacity:1,transform:'translate(-50%,-30px) scale(1)',offset:.7},
+    {opacity:0,transform:'translate(-50%,-60px) scale(1)'}
+  ],{duration:1600,delay:500,easing:'ease-out',fill:'forwards'});
+  a.onfinish=function(){o.remove();};
+}
+/* 振動の並び: [種類, 何ms後] の列（種類は hapt の名前）。端末の「振動」設定を守る */
+function vibeSeq(steps){steps.forEach(function(st){setTimeout(function(){try{hapt(st[0]);}catch(e){}},st[1]);});}
+/* 連続正解: 飛行機の後ろに白い雲の尾が流れる */
+/* 途中でやめたとき: 白い飛行機が島から下へ戻っていく（着陸ではない） */
+/* 途中でやめたとき: 島をすぐ消す */
+/* スタンプ: 都市のスタンプがぺたっと押される */
+function gimmickStamp(L){
+  if(reduceMotion||!document.body.animate)return;
+  var LG=LANGS[L]||{},o=gimmickOverlay(),s=document.createElement('div');
+  s.style.cssText='position:absolute;left:50%;top:40%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:4px solid #e0567a;color:#e0567a;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font:800 13px/1.2 system-ui,-apple-system,sans-serif;text-align:center;box-shadow:inset 0 0 0 3px rgba(224,86,122,.25)';
+  s.innerHTML='<div style="font-size:12px;letter-spacing:.14em">'+(LG.code||'')+'</div><div style="font-size:18px;font-weight:900;margin:2px 0">'+(LG.city||'')+'</div><div style="font-size:11px">CLEARED</div>';
+  o.appendChild(s);
+  var R='rotate(-14deg)';
+  var a=s.animate([
+    {transform:R+' scale(2.2)',opacity:0},
+    {transform:R+' scale(.92)',opacity:1,offset:.35},
+    {transform:R+' scale(1.04)',opacity:1,offset:.5},
+    {transform:R+' scale(1)',opacity:1,offset:.6},
+    {transform:R+' scale(1)',opacity:0}
+  ],{duration:1900,easing:'ease-out',fill:'forwards'});
+  setTimeout(function(){try{tearSound();}catch(e){}vibeSeq([['big',0]]);},650);
+  a.onfinish=function(){o.remove();};
+}
 /* レッスン開始（startFlight の最初に呼ぶ） */
 function gimmickOnStart(){
+  try{doorClick();setTimeout(function(){boardChime();},450);}catch(e){}
   if(gimmickOn('ticketfx')&&gimmickCab()==='lounge')gimmickTicketFx();
 }
 /* レッスン完了（completeLesson の最初に呼ぶ） */
-function gimmickOnDone(){
+function gimmickOnDone(L){
+  vibeSeq([['big',0]]);
   if(gimmickOn('champagne')&&gimmickCab()==='suite')gimmickChampagne();
   if(gimmickOn('arrive'))gimmickShake();
+  gimmickIslandDone();
+  if(gimmickOn('stamp'))gimmickStamp(L);
 }
 
 /* ---- 地図をメインにする試作 ---- */
@@ -6947,7 +7730,7 @@ function gimmickPanSetup(M){
     var X=MAP;if(!st||!X)return false;var dx=x-st.x,dy=y-st.y;
     if(!st.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return false;st.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
     if(st.lock!=='x')return false;
-    X.panX=st.p+dx;X.dragT=performance.now();return true;
+    var pr=panRange(X);X.panX=clamp(st.p+dx,pr[0],pr[1]);X.dragT=performance.now();return true;
   }
   M.cv.addEventListener('touchstart',function(e){if(e.touches.length===1)startAt(e.touches[0].clientX,e.touches[0].clientY);else st=null;},{passive:true});
   M.cv.addEventListener('touchmove',function(e){if(!st||e.touches.length!==1)return;if(moveTo(e.touches[0].clientX,e.touches[0].clientY)&&e.cancelable)e.preventDefault();},{passive:false});
@@ -7018,6 +7801,8 @@ function startFlight(opts){
     shuffle(items).forEach(function(it,n){var k=kinds[n%5];q.push({k:canDo(k,it)?k:'j2t',it:it,w:1});});
   }
   q.forEach(function(x){F.wTotal+=x.w;});
+  liveStart();
+  if(typeof gimmickIslandStart==='function')gimmickIslandStart();
   view='flight';
   var LG=LANGS[F.lang],title=opts.mode==='unit'?unitTitle(opts.uid):(opts.mode==='skip'||opts.mode==='rem')?MODE_TITLE[opts.mode]+': '+unitTitle(opts.uid):MODE_TITLE[opts.mode];
   var id=(opts.mode==='unit'||opts.mode==='skip'||opts.mode==='rem')?flightNo(F.lang,opts.uid):'BF'+(ORDER.indexOf(F.lang)+1)+'XX';
@@ -7098,6 +7883,7 @@ function showStep(){
   var q=F.queue[F.idx];
   if(!q){land();return;}
   F.cur=q;F.answered=false;F.build=null;F.peeked=false;F.hl=0;F.shownAt=performance.now();closeSheet();
+  try{if(typeof pageFlip==='function')pageFlip();}catch(e){}
   var d=dat(q.it),LG=LANGS[F.lang],box=$('q'),beg=showYomi(F.lang);
   updateProfile();
   var tag=newTag(q.it);
@@ -7191,6 +7977,7 @@ function judge(ok){
   var hinted=ok&&F.hl>0&&!q.retry&&pushRetry(q);
   if(ok){F.corr++;chimeOK();fxGood();if(typeof fxPaperPlane==='function')fxPaperPlane();F.combo=(F.combo||0)+1;if(typeof fxCombo==='function'&&COMBO_AT.indexOf(F.combo)>=0)fxCombo(F.combo);}
   else{F.combo=0;F.mist++;fxBad();F.wrong[key]=(F.wrong[key]||0)+1;chimeBad();buzz(40);pushRetry(q);}
+  if(typeof gimmickIslandJudge==='function')gimmickIslandJudge(ok);
   if(typeof repNote==='function')repNote(F.lang,q.k,ok,F.uid);
   /* 苦手「発音」: hear it once more, slowly */
   if(typeof hasWeak==='function'&&hasWeak('pron')){var LGp=LANGS[F.lang];setTimeout(function(){if(F&&F.cur===q&&F.answered)speak(d.t,LGp.tts,true);},450);}
@@ -7240,7 +8027,8 @@ function onCheck(){
 }
 function nextStep(){
   if(!F||!F.cur||!F.answered)return;
-  F.wDone+=F.cur.w;F.idx++;closeSheet();
+  F.wDone+=F.cur.w;F.idx++;closeSheet();liveUpdate();
+  if(typeof gimmickIslandStep==='function')gimmickIslandStep();
   if(F.idx>=F.queue.length){land();return;}
   window.scrollTo(0,0);showStep();cloudPass();
 }
@@ -7261,7 +8049,7 @@ function abortAsk(){
 function leaveFlight(){
   try{speechSynthesis.cancel();}catch(e){}
   var back=F&&F.back==='review'?'review':'home';
-  F=null;board=null;closeSheet();view=back;render();window.scrollTo(0,0);
+  liveEnd();if(typeof gimmickIslandReturn==='function')gimmickIslandReturn();F=null;board=null;closeSheet();view=back;render();window.scrollTo(0,0);
 }
 
 function startUnitFlight(uid){
@@ -7337,15 +8125,19 @@ function landAi(){
     grade:mist===0?['全問正解！','ALL CORRECT','新しい文でも意味がわかった！']:['おつかれさま','PRACTICE DONE','新しい文で使い方をつかもう'],wrong:[],wrongTitle:'',wrongNote:''});
 }
 function completeLesson(o){
-  if(typeof gimmickOnDone==='function')gimmickOnDone();
+  var landing=ISL.on;
+  if(typeof gimmickOnDone==='function')gimmickOnDone(o.L);
+  liveEnd(landing?1600:0);
   var L=o.L,LG=LANGS[L],today=dayStr(),P=save.prog[L],rankBefore=statusIdx(),unitMode=(o.mode==='unit'||o.mode==='scene');
   if(!save.daily||save.daily.d!==today)save.daily={d:today,n:0};
   save.daily.n++;
+  if(typeof widgetPush==='function')widgetPush();   /* ホーム画面のウィジェットを今日の数に合わせる */
   var goalJust=save.daily.n===save.goal;
   var base=unitMode?20:15,c3=o.corr*3,sp=o.stars*(unitMode?15:10),miles=base+c3+sp;
   var lines=[[o.mode==='scene'?'通話完了':'レッスン完了',base],[(o.corrLabel||'正解')+' × '+o.corr,c3],['着陸評価 ★'+o.stars,sp]];
   if(goalJust){miles+=20;lines.push(['今日の目標達成',20]);}
   if(o.mode==='lounge'){miles+=LOUNGE_BONUS;lines.push(['ラウンジボーナス',LOUNGE_BONUS]);}
+  if(typeof gimmickIslandMiles==='function')gimmickIslandMiles(miles);
   var rec=null,ix=-1;
   if(unitMode){
     rec=P.units[o.uid]||{n:0,stars:0,last:''};
@@ -7408,6 +8200,10 @@ function completeLesson(o){
   cineLanding({no:o.landNo,city:c[0],cityJp:c[1],coord:ix>=0&&!o.city?fmtCoord(c):'',grade:o.grade[1]},function(){
     var main=$('main');main.innerHTML=h;main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');
     window.scrollTo(0,0);chimeLand();
+    setTimeout(function(){try{coinSound();}catch(e){}},700);
+    if(goalJust)setTimeout(function(){try{bellPingPong();hapt('goal');}catch(e){}},1500);
+    setTimeout(function(){try{stampSound();}catch(e){}},380);
+    if(rankAfter>rankBefore)setTimeout(function(){try{rankUpSound();}catch(e){}},1100);
     if(goalJust)confetti();
     if(typeof fxLand==='function')fxLand(goalJust,streakUp&&save.streak>1);
   });
@@ -7572,6 +8368,8 @@ function cineTakeoff(info,done){
     '<div class="cine-flash"></div>';
   c.className='cine takeoff';c.hidden=false;void c.offsetWidth;c.classList.add('play');
   engineSound();ambBoost(true);
+  if(typeof gimmickFlyToIsland==='function')gimmickFlyToIsland(c.querySelector('.cine-plane'));
+  if(typeof vibeSeq==='function')vibeSeq([['big',0],['tap',250],['tap',400],['tap',550]]);
   cineTimer=setTimeout(cineEnd,1150);
 }
 function cineLanding(info,done){
@@ -8017,7 +8815,7 @@ var ENT={all:false,plan:'',until:0,grants:[]};
 function entitled(){return !!(ENT&&ENT.all);}
 /* grants: single 検定 levels opened for this account by the server (bank keys, e.g. a friend's 英検3級・準2級):
    their lessons, mock tests and interview practice, while the rest stays エコノミー */
-function entGrant(k){return !!(ENT&&ENT.grants&&k&&ENT.grants.indexOf(k)>=0);}
+function entGrant(k){return !!(ENT&&ENT.grants&&k&&ENT.grants.indexOf(k)>=0)||bankBought(k);}
 function entGrants(){return (ENT&&ENT.grants)||[];}
 function entSet(e){
   var all=!!(e&&e.all),until=e&&typeof e.until==='number'?e.until:0,now=Date.now();
@@ -11646,7 +12444,7 @@ function examTier(uid){var b=XBANK[XBANK_OF[uid]];return b?b.tier:2;}
 /* 目標: pick an exam, then the level or score you are aiming for. [label, bank] (bank null = not made yet) */
 var XGOALS={
  en:[{key:'eiken',title:'英検',pre:'英検',sub:'目標の級',goals:[['5級','ek5'],['4級','ek4'],['3級','ek3'],['準2級','ekp2'],['準2級プラス','ekp2p'],['2級','ek2'],['準1級','ekp1'],['1級','ek1']]},
-     {key:'toeic',title:'TOEIC L&R',pre:'TOEIC ',sub:'目標スコア(990点満点)',goals:[['400点','toeic'],['500点','toeic'],['600点','toeic'],['700点','toeic'],['800点','toeic'],['900点','toeic']]},
+     {key:'toeic',title:'TOEIC L&R',pre:'TOEIC ',sub:'目標スコア(990点満点)',goals:[['400点','toeicl'],['500点','toeicl'],['600点','toeicl'],['700点','toeicl'],['800点','toeicl'],['900点','toeicl']]},
      {key:'ielts',title:'IELTS',pre:'IELTS ',sub:'目標バンド(9.0満点)',goals:[['4.0','ielts'],['5.0','ielts'],['5.5','ielts'],['6.0','ielts'],['6.5','ielts'],['7.0','ielts']]},
      {key:'toefl',title:'TOEFL iBT',pre:'TOEFL ',sub:'目標スコア(2026年からの1〜6のスコア)',goals:[['3.5','toefl'],['4.0','toefl'],['4.5','toefl'],['5.0','toefl'],['5.5','toefl']]},
      {key:'icao',title:'航空英語(ICAO)',pre:'ICAO ',sub:'パイロット・管制官に必要なのはレベル4以上',goals:[['レベル4','icao'],['レベル5','icao'],['レベル6','icao']]}],
@@ -19572,7 +20370,8 @@ function rewardSheet(until){
 
 /* ---- 検定モード ---- */
 /* 検定モード: every display language (英検 and the job certificates only in 日本語, see f30_xui.js) */
-function examModeOn(){return cabinLv()>=0;}
+/* the 検定 mode: on for a class (website), and in the iPhone app once its 英検 levels are sold (bankpay) */
+function examModeOn(){return cabinLv()>=0||(BF_APP&&gimmickOn('bankpay'));}
 /* 目標 (one per language), kept on this device in the test version */
 var XG_KEY='babelflight.examTarget';
 function xgLoad(){try{var o=JSON.parse(lsGet(XG_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
@@ -19585,7 +20384,7 @@ function examTarget(L){return xgFind(L,xgLoad()[L]);}
 function bankUnits(b){return b.ids.filter(function(u){return !!UNITS[b.L][u];});}
 function bankItems(b){var out=[];bankUnits(b).forEach(function(u){UNITS[b.L][u].items.forEach(function(x,i){out.push({uid:u,i:i});});});return out;}
 function bankFull(b){return bankItems(b).length>=XBANK_FULL;}
-function bankLocked(b){var lv=cabinLv();return lv>=0&&b.tier>lv&&!entGrant(b.key);}
+function bankLocked(b){if(bankPaidApp(b.key))return !bankBought(b.key);var lv=cabinLv();return lv>=0&&b.tier>lv&&!entGrant(b.key);}
 /* levels of this language opened one by one for the account (a friend's 英検3級・準2級), for a class that has none */
 function grantBanks(L){var lv=cabinLv();return lv<0?[]:entGrants().filter(function(k){return XBANK[k]&&XBANK[k].L===L&&XBANK[k].tier>lv;});}
 /* 合格圏メーター: an estimate from how firmly each phrase of the bank is remembered.
@@ -19610,20 +20409,24 @@ function examSections(L){
   return (EXAMS[L]||[]).map(function(g){return {key:'x-'+g.key,title:g.title,sub:g.sub,ids:g.ids.filter(function(u){return !!UNITS[L][u];})};});
 }
 function examIsUnit(uid){return /^x-/.test(uid)&&!!UM[uid];}
-function examLocked(uid){var lv=cabinLv();return lv>=0&&examIsUnit(uid)&&examTier(uid)>lv&&!entGrant(XBANK_OF[uid]);}
+function examLocked(uid){if(examIsUnit(uid)&&bankPaidApp(XBANK_OF[uid]))return !bankBought(XBANK_OF[uid]);var lv=cabinLv();return lv>=0&&examIsUnit(uid)&&examTier(uid)>lv&&!entGrant(XBANK_OF[uid]);}
 function examLockText(L,uid){
   if(save.mode!=='exam'||!examModeOn()||!examLocked(uid))return '';
+  if(bankPaidApp(XBANK_OF[uid]))return '🔒 購入で開く';
   return '🔒 '+CABINS[examTier(uid)][4];
 }
-function lockSheetHTML(title,t){
+function lockSheetHTML(title,t,bk){
+  var paid=!!(bk&&bankPaidApp(bk));
+  var say=paid?'この級は買い切りで開きます。':'「'+CABINS[t][1]+'」から使えます。';
+  var hint=paid?'':'<p class="dim hint">'+(cabinTester()?'テスト用: 「記録」の「搭乗クラス」で切り替えられます。':'いまはエコノミー(無料)で搭乗中。'+CAB_SOON)+'</p>';
   return '<div class="sheet plain" role="dialog" aria-label="ロック中"><div class="sheet-in"><h3>🔒 '+esc(title)+'</h3>'+
-    '<p style="font-size:14.5px">「'+CABINS[t][1]+'」から使えます。</p>'+
-    '<p class="dim hint">'+(cabinTester()?'テスト用: 「記録」の「搭乗クラス」で切り替えられます。':'いまはエコノミー(無料)で搭乗中。'+CAB_SOON)+'</p>'+
+    '<p style="font-size:14.5px">'+say+'</p>'+hint+
+    (bk&&typeof bankBuyHTML==='function'?bankBuyHTML(bk):'')+
     '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 function examLockSheet(L,uid){
   if(!examModeOn()||!examLocked(uid))return false;
-  $('sheetHost').innerHTML=lockSheetHTML(unitTitle(uid),examTier(uid));
+  $('sheetHost').innerHTML=lockSheetHTML(unitTitle(uid),examTier(uid),XBANK_OF[uid]);
   return true;
 }
 function examNext(L,cur){
@@ -19640,7 +20443,7 @@ function trainBlockHTML(b){
   var full=bankFull(b),m=bankMeter(b),w=bankWords(b),h='';
   if(full)h+=meterHTML(b,m,0)+'<p class="xm-note">'+(b.study?'用語':'フレーズ')+'の覚え具合から出した目安です。日にちをあけて正解すると上がります。'+(b.study?'':'本番の合否を約束するものではありません。長文・リスニング・作文の練習も続けよう。')+'</p>';
   else h+='<p class="xm-prep"><b>問題集を準備中</b>今はこの目標のフレーズが'+m.n+'個だけなので、'+w.meter+'はまだ出ません。'+XBANK_FULL+'フレーズそろったら表示します。</p>';
-  if(bankLocked(b))return h+'<p class="dim hint">🔒 この目標のレッスンは「'+CABINS[b.tier][1]+'」から</p>';
+  if(bankLocked(b))return h+'<p class="dim hint">🔒 '+(bankPaidApp(b.key)?'この目標のレッスンは購入で開きます':'この目標のレッスンは「'+CABINS[b.tier][1]+'」から')+'</p>';
   var next=null;bankUnits(b).some(function(u){if(unitRec(b.L,u).n===0){next=u;return true;}return false;});
   if(m.seen>=4)h+='<button class="go sm" type="button" data-xtrain="'+esc(b.key)+'">トレーニング(10問)<small>'+(next?'覚えたフレーズを復習 ・ 新しいフレーズは地図のステップで':'復習の時期・苦手・まだ弱いフレーズから出題。何回でも')+'</small></button>';
   else if(next)h+='<button class="go sm" type="button" data-go="'+esc(next)+'">'+esc(unitTitle(next))+'からはじめる<small>レッスンで覚えたフレーズが、トレーニングに出てきます</small></button>';
@@ -19656,7 +20459,7 @@ function xgoalSheet(){
       return '<div class="xg-kind"><div class="xg-kh"><b>'+esc(k.title)+'</b><small>'+esc(k.sub)+'</small></div><div class="xg-chips">'+k.goals.map(function(g){
         var b=g[1]&&XBANK[g[1]],v=k.key+'|'+g[0],on=cur===v,sub='',cls='xg-chip';
         if(!b){sub='準備中';cls+=' none';}
-        else if(bankLocked(b)){sub='🔒 '+CABINS[b.tier][4];cls+=' locked';}
+        else if(bankLocked(b)){sub=bankPaidApp(b.key)?'🔒 購入で開く':'🔒 '+CABINS[b.tier][4];cls+=' locked';}
         else if(!bankFull(b))sub='準備中';
         return '<button class="'+cls+'" type="button" '+(b?'data-xgoal-set="'+esc(v)+'"':'disabled')+' aria-pressed="'+on+'"><b>'+esc(g[0])+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
       }).join('')+'</div></div>';
@@ -19667,7 +20470,7 @@ function xgoalSheet(){
 }
 function xgoalSet(v){
   var L=save.lang,o=xgLoad();
-  if(v){var t=xgFind(L,v);if(!t)return;if(bankLocked(t.bank)){$('sheetHost').innerHTML=lockSheetHTML(t.name,t.bank.tier);return;}o[L]=v;}
+  if(v){var t=xgFind(L,v);if(!t)return;if(bankLocked(t.bank)){$('sheetHost').innerHTML=lockSheetHTML(t.name,t.bank.tier,t.bank.key);return;}o[L]=v;}
   else delete o[L];
   lsSet(XG_KEY,JSON.stringify(o));
   if(save.pos)delete save.pos[posKey(L)];
@@ -19677,14 +20480,14 @@ function examHomeHTML(L){
   if(!examModeOn())return '';
   if(save.mode==='study')return studyMoreHTML(L);
   if(save.mode!=='exam')return '';
-  var lv=cabinLv(),t=examTarget(L),gb=grantBanks(L),h='<section class="card exam-card"><span class="lbl">EXAM COURSE ・ '+CABINS[lv][2]+'</span>';
+  var lv=cabinLv(),lvL=Math.max(0,lv),t=examTarget(L),gb=grantBanks(L),h='<section class="card exam-card"><span class="lbl">EXAM COURSE ・ '+CABINS[lvL][2]+'</span>';
   if(t){
     h+='<div class="xg-head"><h2 class="jh">'+esc(t.name)+'</h2><button class="xg-chg" type="button" data-xgoal>目標を変える</button></div>'+trainBlockHTML(t.bank);
   }else{
     h+='<h2 class="jh">検定コース</h2><p class="dim" style="font-size:13.5px;margin-top:4px">目標の級やスコアを選ぶと、その問題集が地図に並びます。'+(lv<1?'':'今は検定ごとの最初のレッスンを一覧で表示中。')+'</p>'+
        (lv<1&&!gb.length?'<button class="ghost" type="button" data-xgoal>どんな目標があるか見る<small>'+esc(XHINT[L]||XHINT.en)+'</small></button>'
             :'<button class="go sm" type="button" data-xgoal>目標を選ぶ<small>'+esc(XHINT[L]||XHINT.en)+'</small></button>');
-    if(lv<1&&!gb.length)h+='<p class="dim hint">🔒 検定コースは「プレミアムエコノミー」から</p>';
+    if(lv>=0&&lv<1&&!gb.length)h+='<p class="dim hint">🔒 検定コースは「プレミアムエコノミー」から</p>';
   }
   if(gb.length)h+='<p class="xg-gift">🎁 <span>'+esc(gb.map(function(k){return XBANK[k].name;}).join('・'))+'</span> <span>は特別に使えます(レッスン・模試・面接練習)</span></p>';
   h+=(lv>=3||gb.length?'<button class="ghost" type="button" data-mock-open>本番形式の模試に挑戦<small>時間制限つき ・ 合格ラインの目安つき</small></button>'
@@ -20392,6 +21195,11 @@ function passSync(){
    - asks before anything is first sent to the AI (App Store rule 5.1.2(i))
    - the class / paid-plan test screens are off (the App Store version is free for now) */
 function nat(name){try{var p=window.Capacitor&&window.Capacitor.Plugins;return (p&&p[name])||null;}catch(e){return null;}}
+/* 自作のネイティブ機能 (WidgetBridge / LiveActivity) は window.Capacitor.Plugins に載らないことがあるので、ブリッジを直接呼ぶ */
+function ownCall(name,method,arg){
+  try{var C=window.Capacitor;if(C&&typeof C.nativePromise==='function')return Promise.resolve(C.nativePromise(name,method,arg||{}));}catch(e){return Promise.reject(e);}
+  return Promise.reject(new Error('bridge missing'));
+}
 function natCall(name,method,arg){
   var p=nat(name);if(!p||typeof p[method]!=='function')return Promise.reject(new Error('unavailable'));
   try{return Promise.resolve(p[method](arg));}catch(e){return Promise.reject(e);}
@@ -20411,23 +21219,31 @@ function devPut(d){try{localStorage.setItem(DEV_KEY,JSON.stringify(d));}catch(e)
 /* ---- vibration ---- */
 var VIB_WEB=false;
 try{VIB_WEB=!BF_APP&&typeof navigator.vibrate==='function'&&/Android/i.test(navigator.userAgent||'');}catch(e){}
-function vibOK(){return BF_APP?!!nat('Haptics'):VIB_WEB;}
+/* iPhone: the Haptics plugin is called through the native bridge directly. window.Capacitor.Plugins only
+   lists plugins the web page has registered, and this page never registers Haptics, so the old check
+   (nat('Haptics')) was false and every buzz was silently skipped. */
+function vibOK(){return BF_APP?true:VIB_WEB;}
+/* iPhone: only the long system buzz (Haptics.vibrate) reaches the body on this phone. The tested rhythms:
+   1回=正解, 2回=不正解, 3回=連続正解(3問目以降), ブブブ(4回)=レッスン完了・ランクアップ。タップは無振動 */
+var HAP_PAT={ok:[[400,0]],ng:[[150,0],[150,100]],combo:[[150,0],[150,100],[150,200]],big:[[200,0],[200,120],[200,240],[200,360]],goal:[[300,0],[300,1000]]};
+function hapPat(kind){
+  var P=HAP_PAT[kind];if(!P)return;
+  P.forEach(function(p){setTimeout(function(){ownCall('Haptics','vibrate',{duration:p[0]}).catch(function(){});},p[1]);});
+}
+/* ミシン目の一つ一つ用の短い振動（長さで感じ分けられることを確認済み） */
+function hapShort(ms){
+  if(!vibOK()||!devSet().vib)return;
+  if(BF_APP){ownCall('Haptics','vibrate',{duration:ms}).catch(function(){});return;}
+  try{navigator.vibrate(ms);}catch(e){}
+}
 function hapt(kind){
   if(!vibOK()||!devSet().vib)return;
-  if(BF_APP){
-    var p;
-    if(kind==='ok')p=natCall('Haptics','notification',{type:'SUCCESS'});
-    else if(kind==='ng')p=natCall('Haptics','notification',{type:'ERROR'});
-    else if(kind==='big')p=natCall('Haptics','impact',{style:'HEAVY'});
-    else p=natCall('Haptics','impact',{style:'LIGHT'});
-    p.catch(function(){});
-    return;
-  }
+  if(BF_APP){hapPat(kind);return;}
   try{navigator.vibrate(kind==='ok'?18:kind==='ng'?[30,40,30]:kind==='big'?[20,40,70]:8);}catch(e){}
 }
 (function(){
   var g=fxGood,b=fxBad,c=confetti,t=tapTick;
-  fxGood=function(){hapt('ok');return g.apply(this,arguments);};
+  fxGood=function(){hapt(F&&F.combo>=2?'combo':'ok');return g.apply(this,arguments);};
   fxBad=function(){hapt('ng');return b.apply(this,arguments);};
   confetti=function(){hapt('big');return c.apply(this,arguments);};
   tapTick=function(){if(save.tap)hapt('tap');return t.apply(this,arguments);};
@@ -20436,7 +21252,8 @@ function hapt(kind){
 function vibRowHTML(){
   if(!vibOK())return '';
   var on=devSet().vib;
-  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button></div>';
+  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>'+
+    '</div>';
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
@@ -20475,16 +21292,35 @@ var REM={busy:false,again:false,timer:0,denied:false};
 function remIds(){var a=[];for(var i=0;i<REM_DAYS;i++)a.push({id:REM_BASE+i});return a;}
 /* ---- ホーム画面のウィジェット (iOS): 3行だけ App Group に置く。表示の言葉は今の表示言語で作る ---- */
 function widgetPush(){
-  if(!BF_APP||!nat('WidgetBridge'))return;
+  if(!BF_APP)return;
   try{
     var s=streakNow(),t=todayCount(),due=dueList(save.lang).length;
-    natCall('WidgetBridge','setSummary',{
+    var LGw=LANGS[save.lang]||{};
+    /* ランク（RANKS と同じ区切り）：今のランクの始まりと、次のランクの始まりのマイル数 */
+    var mi=Math.max(0,Math.round(+save.miles||0)),cur=RANKS[0],nxt=null;
+    for(var ri=0;ri<RANKS.length;ri++){if(mi>=RANKS[ri][2]){cur=RANKS[ri];nxt=RANKS[ri+1]||null;}}
+    ownCall('WidgetBridge','setSummary',{
       line1:'Babel Flight',
       line2:uiF('連続{0}日',[s]),
-      line3:uiF('今日 {0}/{1}レッスン',[t,save.goal])+(due?' ・ '+uiF('復習 {0}フレーズ',[due]):'')
+      line3:uiF('今日 {0}/{1}レッスン',[t,save.goal])+(due?' ・ '+uiF('復習 {0}フレーズ',[due]):''),
+      streak:s,done:t,goal:save.goal,reviews:due,dest:LGw.city||'',rankEn:cur[1],miles:mi,milesFrom:cur[2],milesTo:nxt?nxt[2]:0,flights:Math.max(0,Math.round(+save.flights||0))
     }).catch(function(){});
   }catch(e){}
 }
+/* ---- Dynamic Island / ロック画面 (iOS 16.2+): レッスン中だけ表示。対応していない端末では何もしない ---- */
+var LIVE={on:false};
+function liveState(){
+  var n=F&&F.queue?F.queue.length:0,LG=F?LANGS[F.lang]:null;
+  return {done:F?Math.min(F.idx,n):0,goal:Math.max(1,n),dest:LG?LG.city:'',phase:F?(MODE_TITLE[F.mode]||'レッスン'):'',hit:false,mi:Math.max(0,Math.round(+save.miles||0))};
+}
+function liveStart(){
+  if(!BF_APP)return;
+  ownCall('LiveActivity','start',liveState()).then(function(r){LIVE.on=!!(r&&r.started);}).catch(function(){LIVE.on=false;});
+}
+/* 起動時: 前のレッスンで出たままになっている Dynamic Island を消す */
+function liveClearLeft(){if(BF_APP)ownCall('LiveActivity','end',{}).catch(function(){});}
+function liveUpdate(){if(LIVE.on)ownCall('LiveActivity','update',liveState()).catch(function(){});}
+function liveEnd(delay){if(!LIVE.on)return;LIVE.on=false;setTimeout(function(){ownCall('LiveActivity','end',{}).catch(function(){});},delay||0);}
 function remSchedule(){
   if(!BF_APP||!nat('LocalNotifications'))return Promise.resolve();
   widgetPush();
@@ -20539,7 +21375,7 @@ function appCardHTML(){
 var SWB={x:0,y:0,on:false,el:null};
 function swbTarget(){
   var sh=document.querySelector('#sheetHost .sheet');
-  if(sh)return sh.querySelector('[data-close-sheet],[data-abort-no],[data-aic="no"]');
+  if(sh){if(sh.classList.contains('lesson-sheet'))return null;return sh.querySelector('[data-close-sheet],[data-abort-no],[data-aic="no"]');}
   var sel=['[data-abort]','[data-sc-end]','[data-atc-back]','[data-role-back]','[data-ai-drill-close]','[data-picker-close]','[data-ob-back]'];
   for(var i=0;i<sel.length;i++){
     var b=document.querySelector('#main '+sel[i]);
@@ -20665,7 +21501,7 @@ if(BF_APP){
   var bootNat=function(){
     natRestore().then(function(reloading){
       if(reloading)return;
-      offlineSync();natStatusBar();remCheckPermission();remSchedule();natMirrorSoon();
+      offlineSync();natStatusBar();remCheckPermission();remSchedule();natMirrorSoon();liveClearLeft();
       natCall('SplashScreen','hide',{fadeOutDuration:250}).catch(function(){});
     });
   };
@@ -20696,6 +21532,8 @@ var NTAB={on:false,last:'',listening:false};
 var NTAB_SYM={home:'house',review:'arrow.left.arrow.right',record:'doc.text'};
 function natTabsSync(show,view){
   if(!BF_APP||!nat('NativeTabs'))return;
+  /* iPad（幅760px以上）はネイティブのタブバーを使わず、HTML版の大きなタブバーを出す（f60_ipad_css.html） */
+  if(window.innerWidth>=760){document.body.classList.remove('native-tabs');if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
   document.body.classList.add('native-tabs');
   natTabsListen();
   if(!show){if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
@@ -24401,6 +25239,7 @@ document.addEventListener('visibilitychange',function(){
 /* ---- right answers in a row: a plane flies past with the count ---- */
 var COMBO_AT=[3,5,8,12,16,20],COMBO_TXT=['連続正解！','いい流れ！','止まらない！','絶好調！','パーフェクト・フライト！'];
 function fxCombo(n){
+  if(n>=5){try{arpeggioUp();hapt('combo');}catch(e){}}
   if(fxReduced())return;
   var old=document.querySelector('.fx-combo');if(old&&old.parentNode)old.parentNode.removeChild(old);
   var W=window.innerWidth,H=Math.round(Math.min(220,window.innerHeight*0.3)),o=document.createElement('div'),dir=Math.random()<0.5;
@@ -24851,6 +25690,20 @@ XBANK.opic={L:'en',name:'OPIc',tier:2,ids:['x-opic1','x-opic2','x-opic3','x-opic
 XBANK.cet4={L:'en',name:'CET-4',tier:1,ids:['x-cet4-1','x-cet4-2','x-cet4-3','x-cet4-4','x-cet4-5']};
 XBANK.cet6={L:'en',name:'CET-6',tier:2,ids:['x-cet6-1','x-cet6-2','x-cet6-3','x-cet6-4','x-cet6-5']};
 ['toeics','opic','cet4','cet6'].forEach(function(k){XBANK[k].key=k;XBANK[k].ids.forEach(function(u){XBANK_OF[u]=k;});});
+/* 英語の検定（買い切り・1.0.2）。tier は今までの既定値(2)のまま */
+XBANK.toeicl={L:'en',name:'TOEIC L&R',tier:2,ids:['x-toeic','x-toeicb','x-toeicc','x-toeicd','x-toeice','x-toeicf','x-toeicg','x-toeich','x-toeici','x-toeicj','x-toeick','x-toeicl','x-toeicm','x-toeicn','x-toeico']};
+XBANK.ielts={L:'en',name:'IELTS',tier:2,ids:['x-ielts','x-ieltsb','x-ieltsc','x-ieltsd','x-ieltse','x-ieltsf','x-ieltsg','x-ieltsh','x-ieltsi','x-ieltsj','x-ieltsk','x-ieltsl','x-ieltsm','x-ieltsn','x-ieltso']};
+XBANK.toefl={L:'en',name:'TOEFL iBT',tier:2,ids:['x-toefl','x-toeflb','x-toeflc','x-toefld','x-toefle','x-toeflf','x-toeflg','x-toeflh','x-toefli','x-toeflj','x-toeflk','x-toefll','x-toeflm','x-toefln','x-toeflo']};
+XBANK.icao={L:'en',name:'ICAO航空英語',tier:2,ids:['x-icao','x-icao2','x-icao3','x-icao4','x-icao5']};
+XBANK.aero={L:'en',name:'航空無線通信士 英語',tier:2,ids:['x-aero1','x-aero2','x-aero3','x-aero4','x-aero5']};
+XBANK.ca={L:'en',name:'客室乗務員の英語 面接',tier:2,ids:['x-ca1','x-ca2','x-ca3','x-ca4','x-ca5']};
+XBANK.bec={L:'en',name:'ビジネス英語（BEC）',tier:2,ids:['x-bec1','x-bec2','x-bec3','x-bec4','x-bec5']};
+XBANK.oet={L:'en',name:'OET 診察の英語',tier:2,ids:['x-oet1','x-oet2','x-oet3','x-oet4','x-oet5']};
+XBANK.oetph={L:'en',name:'OET 薬剤師の英語',tier:2,ids:['x-oetph1','x-oetph2','x-oetph3','x-oetph4','x-oetph5']};
+XBANK.celta={L:'en',name:'CELTA・TEFL',tier:2,ids:['x-celta1','x-celta2','x-celta3','x-celta4','x-celta5']};
+XBANK.toles={L:'en',name:'TOLES',tier:2,ids:['x-toles1','x-toles2','x-toles3','x-toles4','x-toles5']};
+XBANK.servsafe={L:'en',name:'ServSafe 食品衛生',tier:2,ids:['x-servsafe1','x-servsafe2','x-servsafe3','x-servsafe4','x-servsafe5']};
+['toeicl','ielts','toefl','icao','aero','ca','bec','oet','oetph','celta','toles','servsafe'].forEach(function(k){XBANK[k].key=k;XBANK[k].ids.forEach(function(u){XBANK_OF[u]=k;});});
 /* what another display language shows in 検定モード: [group, goal kind] per learning language */
 var XUI_ICAO={key:'icao',title:'航空英語(ICAO)',sub:'パイロットや管制官に必要な英語',ids:['x-icao']},
     XUI_ICAO_G={key:'icao',title:'航空英語(ICAO)',pre:'ICAO ',sub:'パイロット・管制官に必要なのはレベル4以上',goals:[['レベル4','icao'],['レベル5','icao'],['レベル6','icao']]};
@@ -24887,7 +25740,7 @@ function xuiApply(){
 function xuiUnits(ui){
   var out=[],seen={};
   function add(L,b){if(L===ui||!XBANK[b])return;XBANK[b].ids.forEach(function(u){if(!seen[L+u]){seen[L+u]=1;out.push([L,u]);}});}
-  [['en','toeic'],['en','ielts'],['en','toefl'],['en','icao'],['ko','topik1'],['ko','topik2'],['es','dele-a2'],['es','dele-b1'],['it','cils-a2'],['it','cils-b1']].forEach(function(p){add(p[0],p[1]);});
+  [['en','toeicl'],['en','ielts'],['en','toefl'],['en','icao'],['ko','topik1'],['ko','topik2'],['es','dele-a2'],['es','dele-b1'],['it','cils-a2'],['it','cils-b1']].forEach(function(p){add(p[0],p[1]);});
   if(typeof XSTARTER==='object')XSTARTER.forEach(function(x){x[4].forEach(function(b){add(x[0],b[0]);});});
   var x=XUI_EXTRA[ui]||{};
   Object.keys(x).forEach(function(L){x[L].forEach(function(e){e.slice(1).forEach(function(k){k.goals.forEach(function(g){add(L,g[1]);});});});});
@@ -26006,7 +26859,7 @@ function pronListen(lang,onLive,done,state){
   };
   r.onerror=function(ev){end(null,(ev&&ev.error)||'error');};
   r.onend=function(){end(last[0]?last:null,'no-speech');};
-  try{r.start();if(state)state(true);}catch(e){end(null,'error');}
+  try{r.start();if(state)state(true);try{recBeep();}catch(e){}}catch(e){end(null,'error');}
 }
 
 (function(){
@@ -26031,7 +26884,7 @@ function pronListen(lang,onLive,done,state){
       var r=pronBest(d.t,alts,L);PRX.res=r;pronNote(L,r);
       o.className='pron-out pa-out';o.innerHTML=pronResHTML(r,L);
       if(r.score>=90&&typeof chimeOK==='function')chimeOK();
-      try{if(navigator.vibrate&&typeof save==='object'&&save.vib!==false)navigator.vibrate(r.score>=90?[20]:[12,60,12]);}catch(e){}
+      try{if(typeof save==='object'&&save.vib!==false&&typeof hapt==='function')hapt(r.score>=90?'ok':'ng');}catch(e){}
     },function(on){
       main.classList.toggle('rec',on);
       if(label)label.innerHTML=on?'聞いています…<small>言い終わったら少し待ってね(もう一度押すと止まる)</small>':'発音チェック<em class="pa-badge">FIRST</em><small>言ったすぐあとに、どこをどう直すか教えます</small>';
@@ -26584,7 +27437,8 @@ function wordsHTML(){
   return h+'</div>';
 }
 function wbFindHTML(L){
-  if(!WB.q.trim())return '<p class="dim wb-empty">'+esc(LANGS[L].name)+'のフレーズを、'+esc(LANGS[L].name)+'でも日本語でも探せます。<br>例: 「'+(L==='en'?'ticket':L==='ko'?'주세요':L==='es'?'agua':L==='it'?'grazie':'ありがとう')+'」「空港」</p>';
+  if(!WB.q.trim())return wbExtraHTML('<p class="dim wb-empty">'+esc(LANGS[L].name)+'のフレーズを、'+esc(LANGS[L].name)+'でも日本語でも探せます。<br>例: 「'+(L==='en'?'ticket':L==='ko'?'주세요':L==='es'?'agua':L==='it'?'grazie':'ありがとう')+'」「空港」</p>');
+  wbRecentPush(WB.q.trim());
   var r=srchRun(L,WB.q);
   if(!r.length)return '<p class="dim wb-empty">「'+esc(WB.q)+'」は、まだアプリのフレーズにありません。<br>ちがう言い方や、短い言葉でも試してみてね。</p>';
   return '<p class="dim hint">'+r.length+(r.length>=40?'件以上':'件')+'</p><ul class="wb-list">'+r.map(function(x){return wbRowHTML(L,x);}).join('')+'</ul>';
@@ -26759,13 +27613,22 @@ document.addEventListener('input',function(e){
   WB.q=t.value;clearTimeout(WB.tm);
   WB.tm=setTimeout(function(){var r=$('wbRes');if(r)r.innerHTML=wbFindHTML(WB.L||save.lang);},120);
 });
+/* 検索前の空き: 最近の検索と、よく調べられる言葉（iPad では表示、iPhone では隠す） */
+var WB_POPULAR=['boarding pass','layover','gate','delay','baggage','carry-on','aisle seat','turbulence','check-in','runway','passport','window seat'];
+function wbRecentPush(q){try{var a=JSON.parse(localStorage.getItem('bfRecentSearch')||'[]');a=[q].concat(a.filter(function(x){return x!==q;})).slice(0,6);localStorage.setItem('bfRecentSearch',JSON.stringify(a));}catch(e){}}
+function wbRecentList(){try{return JSON.parse(localStorage.getItem('bfRecentSearch')||'[]');}catch(e){return [];}}
+function wbExtraHTML(head){
+  var rec=wbRecentList();
+  return head+'<div class="wb-extra"><span class="lbl">最近の検索</span><div class="wb-chips">'+(rec.length?rec.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x)+'">'+esc(x)+'</button>';}).join(''):'<span class="dim">まだありません</span>')+'</div>'+
+    '<span class="lbl">よく調べられる言葉</span><div class="wb-chips">'+WB_POPULAR.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div></div>';
+}
 /* ================= フレンドとランキング (every class, signed in) =================
    /api/social (src/lib/social.server.ts). 記録 → フレンド: my friend code (send it, or change it), add a friend by
    their code (or the link /?friend=CODE, which waits for sign-in), the friends, and the weekly ranking.
    The ranking is OFF at first (some people find it stressful). While off, no miles go to the server; when on, the
    miles of each lesson are sent and friends who also turned it on are ranked for this week (Monday to Sunday). */
 
-var SOC={data:null,busy:false,err:'',msg:'',peek:null,code:'',sentMe:''};
+var SOC={data:null,busy:false,err:'',msg:'',peek:null,code:'',sentMe:'',profSent:''};
 var SOC_PEND='babelflight.friendCode',SOC_ON='babelflight.rankOn';
 function socCode(v){var c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-HJ-NP-Z2-9]{8}$/.test(c)?c:'';}
 function socOnLocal(){return !!(ACCT&&ACCT.me&&lsGet(SOC_ON)===ACCT.me.uid);}
@@ -26774,8 +27637,20 @@ function socErr(e){
     full:'フレンドは30人までです。',their_full:'相手のフレンドがいっぱいです。',too_many:'今日はたくさん追加しました。また明日ね。'})[e&&e.error]||'うまくいきませんでした。電波を確かめて、もう一度試してね。';
 }
 function socCall(m,p,b){return acctApi(m,p,b).then(function(j){if(!j||!j.ok)throw j||{};return j;});}
+/* プロフィール: the future job, the study language, the daily goal, the streak and the rank. 公開 (save.profVis 1) shows them to anyone who opens it. */
+function socMyProfile(){
+  var t=null;try{t=examTarget(save.lang);}catch(e){}
+  return {prof:save.prof||'',lang:save.lang||'',target:t?t.name:'',goal:save.goal||0,streak:streakNow()||0,rk:statusIdx(),vis:save.profVis===1?1:0};
+}
+function socProfSend(){
+  if(!ACCT.me)return;
+  var p=socMyProfile(),k=JSON.stringify(p);
+  if(SOC.profSent===k)return;SOC.profSent=k;
+  socCall('POST','/api/social/profile',p).catch(function(){SOC.profSent='';});
+}
 function socMe(){
   if(!ACCT.me)return;
+  socProfSend();
   var nm=save.name&&save.name!=='PASSENGER'?save.name:'',k=nm+'|'+(save.icon||'');
   if(SOC.sentMe===k)return;SOC.sentMe=k;
   socCall('POST','/api/social/me',{name:nm,icon:save.icon||''}).catch(function(){SOC.sentMe='';});
@@ -26789,8 +27664,21 @@ function socLoad(){
 function socRefresh(){
   if(document.querySelector('#sheetHost .soc-sheet'))socAddSheet();
   if(view==='record'){var y=window.scrollY;render();window.scrollTo(0,y);}
+  if(view==='profile')render();
 }
 function socAv(id){return '<span class="fam-av" aria-hidden="true">'+avatarHTML(id||'plane')+'</span>';}
+/* the profile as a boarding pass: 夢 / 学習言語 / 目標 / 連続 / ランク */
+function socProfCardHTML(p,name,icon){
+  var pr=profById(p.prof),lg=LANGS[p.lang],rk=RANKS[p.rk]||RANKS[0];
+  return '<div class="soc-ticket"><div class="soc-tk-top"><span class="lbl">搭乗券</span><span class="soc-tk-rank">'+esc(rk[0])+'</span></div>'+
+    '<div class="soc-tk-who">'+socAv(icon)+'<b translate="no">'+esc(name||'名前なし')+'</b></div>'+
+    '<dl class="soc-tk-dl">'+
+    '<div><dt>将来の夢</dt><dd>'+esc(pr?pr.jp:'未設定')+'</dd></div>'+
+    '<div><dt>学習言語</dt><dd>'+esc(lg?lg.name:'未設定')+'</dd></div>'+
+    '<div><dt>目標</dt><dd>'+esc(p.target||(p.goal?'1日'+p.goal+'レッスン':'未設定'))+'</dd></div>'+
+    '<div><dt>連続</dt><dd class="mono">'+(p.streak||0)+'日</dd></div>'+
+    '</dl></div>';
+}
 function socCardHTML(){
   if(!ACCT||!ACCT.on)return '';
   var h='<section class="card soc-card"><div class="card-h"><h2 class="jh">フレンド</h2><span class="lbl">FRIENDS</span></div>';
@@ -26815,7 +27703,7 @@ function socCardHTML(){
   h+='<span class="lbl soc-fl">フレンド '+fr.length+' / '+d.max+'</span>';
   if(!fr.length)h+='<p class="dim">まだフレンドはいません。コードを送るか、友達のコードを入れてね。</p>';
   else h+='<ul class="soc-list">'+fr.map(function(f){
-    return '<li>'+socAv(f.icon)+'<b translate="no">'+esc(f.name||'名前なし')+'</b>'+(typeof f.miles==='number'?'<span class="soc-mi mono">'+fmt(f.miles)+'<small> mi</small></span>':'')+
+    return '<li>'+socAv(f.icon)+'<button class="linkish soc-pname" type="button" data-soc-prof="'+f.id+'"><b translate="no">'+esc(f.name||'名前なし')+'</b></button>'+(typeof f.miles==='number'?'<span class="soc-mi mono">'+fmt(f.miles)+'<small> mi</small></span>':'')+
       '<button class="mini soc-rm" type="button" data-soc-rm="'+f.id+'" aria-label="'+esc(f.name||'この人')+'をフレンドから外す">✕</button></li>';
   }).join('')+'</ul>';
   if(SOC.msg)h+='<p class="fam-ok" role="status">'+esc(SOC.msg)+'</p>';
@@ -26829,6 +27717,7 @@ function socAddSheet(){
   if(!ACCT.me)h+='<p class="dim">ログインすると追加できます。</p><button class="go" type="button" data-acct-open>ログイン / 新規登録</button>';
   else if(SOC.peek){
     h+='<div class="fam-owner">'+socAv(SOC.peek.icon)+'<div><b translate="no">'+esc(SOC.peek.name||'名前なし')+'</b><small>とフレンドになります</small></div></div>'+
+      (SOC.peek.profile?socProfCardHTML(SOC.peek.profile,SOC.peek.name,SOC.peek.icon):'<p class="dim">このプロフィールは非公開です。フレンドになると見られます。</p>')+
       '<p class="dim">おたがいに名前とアイコンが見えるようになります。いつでも外せます。</p><button class="go" type="button" data-soc-confirm'+(SOC.busy?' disabled':'')+'>フレンドになる</button>';
   }else{
     h+='<p class="dim">友達の8文字のフレンドコードを入れてね。</p><input id="socIn" class="fam-in mono" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 2345" aria-label="フレンドコード" value="'+esc(SOC.code)+'">'+
@@ -26836,6 +27725,13 @@ function socAddSheet(){
   }
   if(SOC.err)h+='<p class="warn">'+esc(SOC.err)+'</p>';
   $('sheetHost').innerHTML=h+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+}
+function socProfSheet(id){
+  var f=((SOC.data&&SOC.data.friends)||[]).filter(function(x){return x.id===id;})[0];
+  if(!f)return;
+  $('sheetHost').innerHTML='<div class="sheet plain soc-sheet" role="dialog" aria-label="プロフィール"><div class="sheet-in"><span class="lbl">PROFILE</span><h3>'+esc(f.name||'名前なし')+'</h3>'+
+    (f.profile?socProfCardHTML(f.profile,f.name,f.icon):'<p class="dim">まだ情報がありません。</p>')+
+    '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 function socPeek(code){
   code=socCode(code);
@@ -26888,6 +27784,10 @@ document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   var a=function(n){return t.hasAttribute(n);},g=function(n){return t.getAttribute(n);};
   if(a('data-soc-retry')){SOC.err='';socLoad();return;}
+  if(a('data-soc-prof')){socProfSheet(g('data-soc-prof'));return;}
+  if(a('data-soc-vis')){
+    save.profVis=g('data-soc-vis')==='1'?1:0;store();SOC.profSent='';socProfSend();socRefresh();return;
+  }
   if(a('data-soc-send')){socSend(t);return;}
   if(a('data-soc-add')){SOC.err='';SOC.peek=null;SOC.code='';socAddSheet();return;}
   if(a('data-soc-peek')){var i=$('socIn');socPeek(i?i.value:'');return;}
@@ -26914,6 +27814,83 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='socIn'){e.preventDefault();socPeek(e.target.value);}});
+/* ================= プロフィール (its own page; the record page keeps its ID card and friends card) =================
+   The page shows the pass (夢・学習言語・目標・連続・ランク), edits the name and the 夢, sets 公開/非公開 (the same setting
+   the friends card reads: save.profVis), and lists the results and the stamps. Friends stay on the record page. */
+function pfStampHTML(label,on){return '<span class="pf-stamp'+(on?' on':'')+'">'+label+'</span>';}
+function pfVisText(v){return v?'公開：このプロフィールを開いた人は、全員この内容を見られます。':'非公開：フレンドだけが、この内容を見られます。';}
+function profileHTML(){
+  var now=Date.now(),rk=statusIdx(now),rank=RANKS[rk]||RANKS[0],p=profById(save.prof),lg=LANGS[save.lang];
+  var nm=save.name&&save.name!=='PASSENGER'?save.name:'',vis=save.profVis===1?1:0;
+  var t=null;try{t=examTarget(save.lang);}catch(e){}
+  var goalTxt=t?t.name:(save.goal?'1日'+save.goal+'レッスン':'未設定');
+  var streak=streakNow()||0;
+  if(ACCT&&ACCT.me&&!SOC.data&&!SOC.busy&&!SOC.err)setTimeout(socLoad,0);
+  var h=topBar('プロフィール');
+  /* the pass */
+  h+='<section class="pf-pass" aria-label="搭乗券">'+
+    '<div class="pf-pass-top"><span class="lbl">BOARDING PASS</span><span class="pf-rank">'+esc(rank[0])+'</span></div>'+
+    '<div class="pf-who"><span class="pf-av">'+avatarHTML()+'</span><b class="pf-name" translate="no">'+esc(nm||'PASSENGER')+'</b></div>'+
+    '<div class="pf-route"><span class="pf-code">HND</span><span class="pf-line" aria-hidden="true"></span><span class="pf-code">'+esc(lg?lg.code:'---')+'</span></div>'+
+    '<dl class="pf-dl">'+
+    '<div><dt>将来の夢</dt><dd>'+esc(p?p.jp:'未設定')+'</dd></div>'+
+    '<div><dt>学習言語</dt><dd>'+esc(lg?lg.name:'未設定')+'</dd></div>'+
+    '<div><dt>目標</dt><dd>'+esc(goalTxt)+'</dd></div>'+
+    '<div><dt>連続</dt><dd class="mono">'+streak+'日</dd></div>'+
+    '</dl>'+
+    '<div class="pf-tear" aria-hidden="true"></div>'+
+    '<div class="pf-stub"><span class="lbl">'+(vis?'公開中':'非公開')+'</span><span class="pf-stamps">'+pfStampHTML('初便',save.flights>=1)+pfStampHTML('3日',streak>=3)+pfStampHTML('7日',streak>=7)+'</span></div>'+
+    '</section>';
+  /* edit */
+  h+='<section class="card pf-edit"><div class="card-h"><h2 class="jh">編集</h2><span class="lbl">EDIT</span></div>'+
+    '<label class="lbl" for="pname">名前(14文字まで)</label>'+
+    '<input id="pname" maxlength="14" value="'+esc(save.name)+'" aria-label="名前" autocomplete="off" spellcheck="false">'+
+    '<div class="row2"><button class="ghost" type="button" data-icon-open>アイコンを変える</button><button class="ghost" type="button" data-pf-prof>将来の夢を変える</button></div>'+
+    '<p class="dim hint">学習言語と目標は、学習の設定から変わります。</p></section>';
+  /* visibility */
+  h+='<section class="card pf-vis"><div class="card-h"><h2 class="jh">公開設定</h2><span class="lbl">VISIBILITY</span></div>'+
+    seg('data-soc-vis',String(vis),[['0','非公開'],['1','公開']])+
+    '<p class="dim hint">'+esc(pfVisText(vis))+'</p></section>';
+  /* results */
+  h+='<section class="card pf-res"><div class="card-h"><h2 class="jh">実績</h2><span class="lbl">RESULTS</span></div>'+
+    '<div class="pf-kpis">'+
+    [['マイル',fmt(save.miles)],['レッスン',fmt(save.flights)],['連続日数',streak+'日'],['学習したフレーズ',fmt(totalLearned())],['定着したフレーズ',fmt(totalMastered())]].map(function(k){
+      return '<div class="pf-kpi"><span class="lbl">'+k[0]+'</span><b class="mono">'+k[1]+'</b></div>';}).join('')+
+    '</div></section>';
+  /* friends: the list is on the record page */
+  var n=SOC.data&&SOC.data.friends?SOC.data.friends.length:null;
+  h+='<section class="card pf-fr"><div class="card-h"><h2 class="jh">フレンド</h2><span class="lbl">FRIENDS</span></div>'+
+    (!ACCT||!ACCT.me?'<p class="dim">ログインすると、フレンドと公開プロフィールが使えます。</p>':
+     '<p class="pf-fr-n">'+(n===null?'読み込み中…':'<b class="mono">'+n+'</b><small> / '+(SOC.data.max||30)+' 人</small>')+'</p>'+
+     '<button class="ghost" type="button" data-tab="record">フレンドを見る</button>')+
+    '</section>';
+  return h;
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-pf-prof')){pickerBack='profile';go('picker');}
+});
+
+/* the album photo as the icon: a square crop, 96px, saved as a small JPEG (about 5 KB; the server takes up to 12 KB) */
+function iconPhotoSave(file){
+  if(!file||!/^image\//.test(file.type||''))return;
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    var S=96,c=document.createElement('canvas'),x=c.getContext('2d'),side=Math.min(img.naturalWidth,img.naturalHeight);
+    c.width=S;c.height=S;
+    x.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,S,S);
+    var d='';[0.72,0.5,0.35].some(function(q){d=c.toDataURL('image/jpeg',q);return d.length<=8000;});
+    URL.revokeObjectURL(url);
+    if(d.length>8000)return;
+    save.icon=d;store();SOC.sentMe='';closeSheet();render();socMe();
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);};
+  img.src=url;
+}
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||t.id!=='iconFile'||!t.files||!t.files[0])return;
+  iconPhotoSave(t.files[0]);t.value='';
+});
 /* ================= Babel Flight にしかないもの (every class, no AI) =================
    - 日本人のための特別コース: one more section of 日常会話モード (units in e3g_special.js), 日本語 display only.
    - できることリスト (Can-Do): what the learner can DO, not points: each line is a real situation, made of lessons.
@@ -27491,10 +28468,10 @@ if(typeof MODE_TITLE==='object')MODE_TITLE.jobday='職業の1日';
   var hh=homeHTML;
   homeHTML=function(){
     var h=hh.apply(this,arguments),add=jdHomeHTML();if(!add)return h;
-    /* the day card goes under the FIRST CLASS LOUNGE card, so the map above it keeps its place and height */
-    var fc=h.indexOf('class="card fcl"');
-    if(fc>=0){var fe=h.indexOf('</section>',fc);if(fe>=0)return h.slice(0,fe+10)+add+h.slice(fe+10);}
-    var i=h.indexOf('</header>');return i>=0?h.slice(0,i+9)+add+h.slice(i+9):add+h;
+    /* the day card sits under the mode switch and the course button, just above the route legs (like the web),
+       so the map and the 学ぶモード switch keep their place and height when the mode changes */
+    var i=h.indexOf('<section class="leg">');
+    return i>=0?h.slice(0,i)+add+h.slice(i):h+add;
   };
 })();
 document.addEventListener('click',function(e){
@@ -27829,7 +28806,7 @@ function dfCapLeft(){var c=dfS().cap;return c<0?Infinity:Math.max(0,c-dfMonth())
 
 /* ---- the look, on the whole page ---- */
 function dfApply(){
-  var r=rootEl,lv=DF_MAP[dfEq('lv')],ps=dfEq('ps'),fr=dfEq('fr');
+  var r=rootEl,lv=DF_MAP[dfEq('lv')],ps=dfEq('ps')||'ps-retro',fr=dfEq('fr');/* 何も選んでいないときは、紙の券（レトロペーパー）が標準 */
   if(lv){r.setAttribute('data-lv',lv[1]);r.style.setProperty('--lv1',lv[6][0]);r.style.setProperty('--lv2',lv[6][1]);}
   else{r.removeAttribute('data-lv');r.style.removeProperty('--lv1');r.style.removeProperty('--lv2');}
   if(ps)r.setAttribute('data-ps',ps);else r.removeAttribute('data-ps');
@@ -28005,6 +28982,111 @@ document.addEventListener('click',function(e){
 });
 if(save.df)save.df=dfClean(save.df);
 dfApply();
+
+/* ---- 検定の級の買い切り（テスト購入・ウェブのテストアカウントだけ）----
+   1級ずつ買うか、英検の全級をまとめて買う（個別の合計より約22%オフ）。買うと、その級のレッスン・模試・面接練習が開く。
+   DUTY FREE と同じく、最後に確認する。今月の上限（DUTY FREE の買い物の上限）には入らない。
+   The purchase is kept in save.xb (bank keys, or 'all'). Real payments are not open yet. */
+var BANK_PRICE={ek5:1200,ek4:1200,ek3:1200,ekp2:1200,ekp2p:1500,ek2:1500,ekp1:1800,ek1:2000,toeics:1500,opic:1500,cet4:1200,cet6:1500,toeicl:2000,ielts:2000,toefl:2000,icao:1500,aero:1500,ca:1200,bec:1200,oet:1200,oetph:1200,celta:1200,toles:1200,servsafe:1200};
+var EIKEN_KEYS=['ek5','ek4','ek3','ekp2','ekp2p','ek2','ekp1','ek1'];
+var OTHER_KEYS=Object.keys(BANK_PRICE).filter(function(k){return EIKEN_KEYS.indexOf(k)<0;});
+/* まとめ買い: 英検の全級は9,000円（個別の合計11,600円より約22%オフ）、英検以外の全部は18,000円（個別の合計23,100円より約22%オフ） */
+var BANK_ALL=9000,BANK_OTHERS=18000;
+/* App Store の表示価格（ストアの値段そのもの。取れない時は下の値段） */
+var STORE_PRICE={};
+function bankOwned(){var a=save.xb;return Array.isArray(a)?a.filter(function(x){return x==='all'||x==='others'||BANK_PRICE[x]!=null;}):[];}
+function bankBought(k){if(!k||!(BF_APP||dfOn()))return false;var a=bankOwned();return (a.indexOf('all')>=0&&EIKEN_KEYS.indexOf(k)>=0)||(a.indexOf('others')>=0&&OTHER_KEYS.indexOf(k)>=0)||a.indexOf(k)>=0;}
+/* the App Store product IDs (non-consumable, made in App Store Connect) */
+var APP_BANK_PID={ek5:'com.babelflight.app.eiken.ek5',ek4:'com.babelflight.app.eiken.ek4',ek3:'com.babelflight.app.eiken.ek3',ekp2:'com.babelflight.app.eiken.ekp2',ekp2p:'com.babelflight.app.eiken.ekp2p',ek2:'com.babelflight.app.eiken.ek2',ekp1:'com.babelflight.app.eiken.ekp1',ek1:'com.babelflight.app.eiken.ek1',all:'com.babelflight.app.eiken.all',toeics:'com.babelflight.app.exam.toeics',opic:'com.babelflight.app.exam.opic',cet4:'com.babelflight.app.exam.cet4',cet6:'com.babelflight.app.exam.cet6',toeicl:'com.babelflight.app.exam.toeicl',ielts:'com.babelflight.app.exam.ielts',toefl:'com.babelflight.app.exam.toefl',icao:'com.babelflight.app.exam.icao',aero:'com.babelflight.app.exam.aero',ca:'com.babelflight.app.exam.ca',bec:'com.babelflight.app.exam.bec',oet:'com.babelflight.app.exam.oet',oetph:'com.babelflight.app.exam.oetph',celta:'com.babelflight.app.exam.celta',toles:'com.babelflight.app.exam.toles',servsafe:'com.babelflight.app.exam.servsafe',others:'com.babelflight.app.exam.others'}
+var BANK_OF_PID={};Object.keys(APP_BANK_PID).forEach(function(k){BANK_OF_PID[APP_BANK_PID[k]]=k;});
+/* in the iPhone app the levels are sold by the App Store (bankpay switch) */
+function bankPaidApp(k){return !!(BF_APP&&k&&BANK_PRICE[k]!=null&&gimmickOn('bankpay'));}
+function bankYen(k){return k==='all'?BANK_ALL:(k==='others'?BANK_OTHERS:BANK_PRICE[k]);}
+function bankLabel(k){return k==='all'?'英検 全級（まとめ買い）':(k==='others'?'英検以外の検定 全部（まとめ買い）':(XBANK[k]?XBANK[k].name:k));}
+function bankPriceText(k){
+  var pr=BF_APP&&STORE_PRICE[k];return pr?pr:dfYen(bankYen(k))+'円';
+}
+function bankBuyHTML(k){
+  if(!(BF_APP||dfOn())||BANK_PRICE[k]==null||bankBought(k))return '';
+  var h='<div class="bank-buy"><span class="lbl">'+(BF_APP?'買い切り（1回のお支払い）':'買い切り（テスト購入・1回だけ）')+'</span>';
+  h+='<button class="go sm" type="button" data-bank-buy="'+k+'">'+esc(bankLabel(k))+' '+esc(bankPriceText(k))+'で買う<small>'+(BF_APP?'1回のお支払いで、その級が開きます':'テスト購入 ・ お金はかかりません')+'</small></button>';
+  if(EIKEN_KEYS.indexOf(k)>=0&&!bankBought('all'))h+='<button class="go sm alt" type="button" data-bank-buy="all">英検 全級まとめ '+esc(bankPriceText('all'))+'<small>個別で買うより約22%オフ（全部で11,600円）</small></button>';
+  if(OTHER_KEYS.indexOf(k)>=0&&!bankBought('others'))h+='<button class="go sm alt" type="button" data-bank-buy="others">英検以外 全部まとめ '+esc(bankPriceText('others'))+'<small>個別で買うより約22%オフ（全部で23,100円）</small></button>';
+  if(BF_APP)h+='<button class="ghost" type="button" data-bank-restore style="width:100%;margin-top:8px">購入を復元</button>';
+  return h+'</div>';
+}
+/* the final confirmation (what, price, when, no refund) */
+function bankConfirm(k){
+  var yen=bankYen(k);if(!dfOn()||yen==null||bankBought(k))return;
+  var h='<div class="sheet plain df-sheet bill-sheet" role="dialog" aria-label="購入の確認"><div class="sheet-in">'+
+    '<span class="lbl">最終確認</span><h3>'+dfYen(yen)+'円で購入しますか❓</h3>'+
+    '<p class="bill-test sm"><b>🧪 テスト購入</b><span>本物のお金は動きません。</span></p>'+
+    '<dl class="bill-dl"><dt>商品</dt><dd>'+esc(bankLabel(k))+'</dd>'+
+    '<dt>価格</dt><dd><b>'+dfYen(yen)+'円(税込)</b> ・ 1回だけの支払い</dd>'+
+    '<dt>使える時期</dt><dd>すぐ。ずっと使えます</dd>'+
+    '<dt>返品</dt><dd>デジタルの商品なので、購入後の返品・返金はできません</dd></dl>'+
+    '<button class="go sm" type="button" data-bank-do="'+k+'">購入する</button>'+
+    '<button class="ghost" type="button" data-close-sheet>やめる</button></div></div>';
+  $('sheetHost').innerHTML=h;
+}
+function bankDo(k){
+  var yen=bankYen(k);if(!dfOn()||yen==null||bankBought(k))return;
+  save.xb=bankOwned().concat([k]);
+  store();closeSheet();
+  if(typeof buzz==='function')buzz(12);if(typeof chimeOK==='function')chimeOK();
+  render();
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('[data-bank-buy],[data-bank-do],[data-bank-restore]');if(!t)return;
+  if(t.hasAttribute('data-bank-restore')){storeRestore();return;}
+  if(t.hasAttribute('data-bank-buy')){var bk=t.getAttribute('data-bank-buy');if(BF_APP)storeBuy(bk);else bankConfirm(bk);return;}
+  bankDo(t.getAttribute('data-bank-do'));
+});
+
+/* ---- the App Store purchases (iPhone app; StorePlugin.swift) ---- */
+function storeNote(msg){
+  $('sheetHost').innerHTML='<div class="sheet plain" role="dialog" aria-label="お知らせ"><div class="sheet-in"><p style="font-size:15px">'+esc(msg)+'</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+}
+/* the levels bought (by the IDs the App Store reports) are opened on this phone */
+function storeGrant(keys){
+  var cur=bankOwned(),nw=cur.slice();
+  keys.forEach(function(k){if(nw.indexOf(k)<0)nw.push(k);});
+  if(nw.length!==cur.length){save.xb=nw;store();}
+}
+function storeBuy(k){
+  var id=APP_BANK_PID[k];if(!id||!BF_APP)return;
+  ownCall('Store','purchase',{id:id}).then(function(r){
+    if(r&&r.ok){storeGrant([k]);closeSheet();if(typeof buzz==='function')buzz(12);render();}
+    else if(r&&r.reason==='pending')storeNote('承認待ちです。承認されたら、自動で開きます。');
+    else if(r&&r.reason==='notfound')storeNote('この商品は、まだ準備中です。');
+  }).catch(function(){storeNote('購入できませんでした。もう一度お試しください。');});
+}
+/* 「購入を復元」: the purchases of this Apple ID (a new phone, or after a reinstall) */
+function storeRestore(){
+  ownCall('Store','restore',{}).then(function(r){
+    var keys=[];((r&&r.ids)||[]).forEach(function(id){if(BANK_OF_PID[id])keys.push(BANK_OF_PID[id]);});
+    if(keys.length){storeGrant(keys);render();storeNote('購入を復元しました。');}
+    else storeNote('復元できる購入が見つかりませんでした。');
+  }).catch(function(){storeNote('復元できませんでした。もう一度お試しください。');});
+}
+/* at start: the purchases the App Store already knows about open their levels */
+function storeLoadPrices(){
+  var ids=Object.keys(BANK_OF_PID);
+  ownCall('Store','prices',{ids:ids}).then(function(r){
+    var got=false;
+    Object.keys((r&&r.prices)||{}).forEach(function(id){var k=BANK_OF_PID[id];if(k&&STORE_PRICE[k]!==r.prices[id]){STORE_PRICE[k]=r.prices[id];got=true;}});
+    if(got)render();
+  }).catch(function(){});
+}
+function storeSync(){
+  if(!BF_APP)return;
+  storeLoadPrices();
+  ownCall('Store','owned',{}).then(function(r){
+    var keys=[];((r&&r.ids)||[]).forEach(function(id){if(BANK_OF_PID[id])keys.push(BANK_OF_PID[id]);});
+    var before=bankOwned().length;storeGrant(keys);if(bankOwned().length!==before)render();
+  }).catch(function(){});
+}
+if(typeof window!=='undefined')setTimeout(storeSync,1500);
 /* ================= 英和辞典 (単語をさがす: 英語 × 日本語の表示, every class, free) =================
    For English with the Japanese display, 単語をさがす is a real English-Japanese dictionary, not only the app's phrases:
    - ejdict-hand (くじらはんど, Public Domain / CC0): about 47,000 words and phrases;
@@ -28026,7 +29108,7 @@ function dictOn(L){return L==='en'&&typeof UI!=='undefined'&&UI==='ja';}
 function dNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function dKey(s){var n=dNorm(s);return !n?'':n.length>1?n.slice(0,2):n+'_';}
 function dHira(s){return String(s||'').replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
-function dGet(p){return fetch(bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
+function dGet(p){return fetch(BF_APP?'dict/en/'+p:bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
 function dMeta(){
   if(DICT.meta)return Promise.resolve(DICT.meta);
   return DICT.metaP||(DICT.metaP=dGet('meta.json').then(function(x){DICT.meta=x;return x;},function(e){DICT.metaP=null;throw e;}));
@@ -28038,7 +29120,10 @@ function dMod(){
     var by={},e=Array.isArray(x&&x.e)?x.e:[];
     e.forEach(function(m){m.n=dNorm(m[0]);m.lw=m[0].toLowerCase();m.j=m[1].map(function(s){return dHira(s[1]);});by[m.lw]=m;});
     DICT.mi=by;DICT.m=e;return e;
-  },function(err){DICT.mP=null;throw err;}));
+  },function(){
+    /* いまの英語 is an extra list: if it cannot be read, the dictionary still works without it (and it is tried again next time) */
+    DICT.mP=null;DICT.mi=DICT.mi||{};return [];
+  }));
 }
 function dChunk(k){
   if(!k)return Promise.resolve([]);
@@ -28108,6 +29193,8 @@ function dSuggest(nq,rows){
   var seen={},res=[];out.forEach(function(x){var k=x.h.toLowerCase();if(!seen[k]&&res.length<5){seen[k]=1;res.push(x.h);}});
   return res;
 }
+/* a phrase (two or more words) must not match a hyphenated word: put on is not put-on (見せかけ) */
+function dPhraseOK(ql,h){return ql.indexOf(' ')<0||String(h).indexOf('-')<0;}
 function dSearchEn(q){
   var nq=dNorm(q),ql=String(q).trim().toLowerCase();
   if(!nq)return Promise.resolve({list:[]});
@@ -28116,12 +29203,13 @@ function dSearchEn(q){
     function card(h){var k=h.toLowerCase(),e=by[k];if(!e){e=by[k]=dCard(h);list.push(e);}return e;}
     a[0].forEach(function(m){
       var s=-1;
-      if(m.n===nq)s=100;else if(m.n.indexOf(nq)===0)s=62-m.n.length/10;
+      if(m.n===nq&&dPhraseOK(ql,m[0]))s=100;else if(m.n.indexOf(nq)===0&&dPhraseOK(ql,m[0]))s=62-m.n.length/10;
       else if(ql.length>=3&&(' '+m.lw).indexOf(' '+ql)>=0)s=40;
       if(s>=0){var e=card(m[0]);e.m=m[1];e.s=Math.max(e.s,s+5);}
     });
     a[1].forEach(function(r){
       var s=-1;
+      if(!dPhraseOK(ql,r[0]))return;
       if(r.n===nq)s=100+(r[2]||0);
       else if(r.n.indexOf(nq)===0)s=50+(r[2]||0)*6-r.n.length/4-(/[ -]/.test(r[0])?3:0)-(/^[A-Z]/.test(r[0])?2:0);
       if(s>=0){var e=card(r[0]);dAddRow(e,r);e.s=Math.max(e.s,s);}
@@ -28166,7 +29254,19 @@ function dSearchJa(q){
     });
   });
 }
-function dSearch(q){return JP_RE.test(q)?dSearchJa(q):dSearchEn(q);}
+/* 2語以上の句: when the phrase is not in the dictionary, show the first word's entries (turn on → turn), and say so */
+function dSearch(q){
+  if(JP_RE.test(q))return dSearchJa(q);
+  var words=String(q).trim().split(/\s+/);
+  return dSearchEn(q).then(function(r){
+    if(r.list.length||words.length<2)return r;
+    var head=words[0];
+    return dSearchEn(head).then(function(b){
+      if(!b.list.length)return r;
+      return {list:b.list,more:b.more,via:head,sugg:[]};
+    });
+  });
+}
 
 /* ---- how it looks ---- */
 function dPlain(d,n){
@@ -28216,7 +29316,7 @@ function dIntroHTML(){
     '<li><span aria-hidden="true">📘</span><span>約47,000語の英和辞書</span></li>'+
     '<li><span aria-hidden="true">🆕</span><span>いまの英語 <b id="dictN">'+(n?n.toLocaleString():'1,000以上')+'</b>語(スラング・SNS・新しい言葉・航空英語・K-POPなど)</span></li>'+
     '<li><span aria-hidden="true">🤖</span><span>見つからない言葉は、AIにきけます</span></li></ul>'+
-    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>';
+    '<p class="dict-try"><span>ためしに</span>'+ex.map(function(x){return '<button class="chip" type="button" data-dict-q="'+esc(x[0])+'">'+esc(x[0])+'</button>';}).join('')+'</p></div>'+wbExtraHTML('');
 }
 function dAppHTML(q,title){
   var ap=srchRun('en',q).slice(0,5);
@@ -28224,6 +29324,7 @@ function dAppHTML(q,title){
 }
 function dResHTML(q,r){
   var h='';
+  if(r.via)h+='<p class="dict-base">「<span translate="no">'+esc(q.trim())+'</span>」は辞書に載っていないので、<b translate="no">'+esc(r.via)+'</b> の見出しを出しています。句の意味は、下の例文やAIでたしかめてね。</p>';
   if(r.base)h+='<p class="dict-base">「<span translate="no">'+esc(q.trim())+'</span>」は <b translate="no">'+esc(r.base)+'</b> の形が変わったものかも。</p>';
   if(!r.list.length){
     h+='<p class="dim wb-empty">「'+esc(q.trim())+'」は、辞書にありませんでした。</p>';
@@ -28232,6 +29333,7 @@ function dResHTML(q,r){
   }
   h+='<ul class="wb-list dict-list">'+r.list.map(dRowHTML).join('')+'</ul>';
   if(r.more)h+='<p class="dim hint">ほかにもあります。もう少し入力すると、しぼりこめます。</p>';
+  if(r.via)h+=dAiHTML(q.trim(),'');
   return h+dAppHTML(q,'アプリのレッスンのフレーズ')+dCreditHTML();
 }
 /* one sense of ejdict: 『』 = the main meaning, 《》 = labels, 〈C〉〈U〉 = countable or not, =word = the same as word */
@@ -28409,6 +29511,7 @@ function offDict(){
     var row='<div class="off-row'+(d?' ok':'')+'"><div><b>英和辞典</b><small>'+(d?'✓ 保存済み ・ '+offMB(d.bytes):'約47,000語＋いまの英語 ・ 約8MB')+'</small></div>'+
       (OFF.busy==='dict'?'':'<button class="'+(d?'ghost':'go')+' sm" type="button" data-off-dict'+(OFF.busy?' disabled':'')+'>'+(d?'更新':'保存する')+'</button>')+'</div>';
     var at=-1;['<div class="off-prog"','<p class="warn">','<details class="off-what">'].some(function(m){at=h.indexOf(m);return at>=0;});
+    if(BF_APP)row='<div class="off-row ok"><div><b>英和辞典</b><small>✓ アプリに入っています(オフラインでも使えます)</small></div></div>';
     h=at>=0?h.slice(0,at)+row+h.slice(at):h;
     h=h.replace('単語の読み上げ</li>','単語の読み上げ・英和辞典(保存したとき)</li>');
     if(d&&h.indexOf('data-off-del')<0)h=h.replace(/<\/section>$/,'<button class="off-del" type="button" data-off-del>保存したデータを消す</button></section>');
@@ -28486,7 +29589,7 @@ function kkNextStep(k){
 }
 function kkGet(k){
   if(KK.data[k])return Promise.resolve(KK.data[k]);
-  return KK.load[k]||(KK.load[k]=fetch(bfSiteUrl('/kk/'+k+'.json'),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();})
+  return KK.load[k]||(KK.load[k]=fetch(BF_APP?'kk/'+k+'.json':bfSiteUrl('/kk/'+k+'.json'),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();})
     .then(function(d){KK.data[k]=d;return d;},function(e){KK.load[k]=null;throw e;}));
 }
 /* the stem: [ ] marks the part the question is about */
@@ -28567,7 +29670,7 @@ function kkStart(k,mode,si){
     KK.run={k:k,mode:mode,si:si,title:title,q:qs,i:0,corr:0,mist:0,ans:-1,wrong:[],retry:{}};
     view='kk';render();window.scrollTo(0,0);
   },function(){
-    $('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信を確かめて、もう一度試してください。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+    try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信を確かめて、もう一度試してください。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
   });
 }
 function kkRunHTML(){
@@ -28653,7 +29756,7 @@ function kkMockStart(k){
     }else d.s.forEach(function(st,si){kkShuffle(st[2].map(function(q,qi){return qi;})).forEach(function(qi){var q=kkQ(d,si,qi);q.sec=st[0];q.si=si;q.pt=1;qs.push(q);});});
     KK.mock={k:k,q:qs,a:qs.map(function(){return -1;}),i:0,end:Date.now()+sp.min*60000,t0:Date.now(),sp:sp,res:null,hid:0};
     kkMockKeep();kkMockTick();view='kkm';render();window.scrollTo(0,0);
-  },function(){$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
+  },function(){try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
 }
 function kkMockLeft(){var M=KK.mock;return M?Math.max(0,Math.round((M.end-(M.hid||Date.now()))/1000)):0;}
 function kkMockClock(){var s=kkMockLeft();return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
@@ -28762,7 +29865,7 @@ function kkMockResume(){
     KK.mock={k:v.k,q:qs,a:v.a.map(function(n,i){n=+n;return n>=0&&n<qs[i].opts.length?n:-1;}),i:Math.max(0,Math.min(qs.length-1,+v.i||0)),
       end:Date.now()+left,t0:Date.now()-(sp.min*60000-left),sp:sp,res:null,hid:0};
     kkMockKeep();kkMockTick();view='kkm';render();window.scrollTo(0,0);
-  },function(){$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信できるところで、もう一度ためしてください。途中の模試はそのまま残っています。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
+  },function(){try{failBoo();}catch(e){}$('sheetHost').innerHTML='<div class="sheet plain" role="alertdialog"><div class="sheet-in"><h3>問題を読みこめませんでした</h3><p class="dim" style="font-size:14px">通信できるところで、もう一度ためしてください。途中の模試はそのまま残っています。</p><button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';});
 }
 function kkMockPause(){kkMockKeep();clearInterval(KK.tick);KK.mock=null;closeSheet();view='home';render();window.scrollTo(0,0);}
 /* the background: stop the clock, keep the mock; back: go on from there */

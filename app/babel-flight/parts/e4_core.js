@@ -24,7 +24,7 @@ var ICONS=[['pilot','🧑‍✈️','パイロット'],['globe','🌏','地球']
   /* ファーストクラスの間だけ ('F', f32_first.js) */
   ['bell','🛎️','コンシェルジュ','F'],['seat','💺','1Aシート','F'],['key','🗝️','ラウンジの鍵','F'],['moon','🌙','夜間飛行','F'],['tea','🫖','ティータイム','F'],['crown','👑','クラウン','F']];
 var ICON_MAP={};ICONS.forEach(function(x){ICON_MAP[x[0]]=x;});
-function avatarHTML(id){var ic=ICON_MAP[id===undefined?save.icon:id];if(ic&&ic[3]==='F'&&id===undefined&&!(typeof fcOn==='function'&&fcOn()))ic=null;return ic?'<span class="pfp" role="img" aria-label="'+ic[2]+'">'+ic[1]+'</span>':planeIcon();}
+function avatarHTML(id){var sid=id===undefined?save.icon:id;if(typeof sid==='string'&&sid.indexOf('data:image/')===0)return '<span class="pfp pfp-img" role="img" aria-label="いまの写真"><img src="'+sid+'" alt=""></span>';var ic=ICON_MAP[sid];if(ic&&ic[3]==='F'&&id===undefined&&!(typeof fcOn==='function'&&fcOn()))ic=null;return ic?'<span class="pfp" role="img" aria-label="'+ic[2]+'">'+ic[1]+'</span>':planeIcon();}
 function starIcon(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'var(--signal)':'none')+'" stroke="'+(on?'#b88a00':'var(--line)')+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';}
 function closeIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';}
 function speakerIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';}
@@ -304,7 +304,58 @@ function clack(){
 function chimeOK(){tone(988,0.5,'sine',0.07,0);tone(1319,0.7,'sine',0.06,0.12);}
 function chimeBad(){tone(180,0.35,'triangle',0.1,0,-70);tone(140,0.4,'triangle',0.08,0.12,-50);}
 function chimeLand(){tone(784,0.6,'sine',0.08,0);tone(988,0.9,'sine',0.07,0.35);tone(784,0.9,'sine',0.05,0.75);}
-function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+/* スタンプを押す音: 低いドンという打撃音 + 紙の上で跳ねる短いノイズ */
+function stampSound(){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.09),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=0.5;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+  }catch(e){}
+  tone(120,0.18,'sine',0.09,0,-40);
+}
+/* 搭乗チャイム（ピンポーン） */
+function boardChime(){tone(1046,0.35,'sine',0.05,0);tone(784,0.6,'sine',0.05,0.28);}
+/* ランクアップのファンファーレ */
+function rankUpSound(){[523,659,784,1046].forEach(function(f,i){tone(f,0.3,'triangle',0.06,i*0.11);});tone(1046,0.8,'sine',0.05,0.5);}
+/* ボタンを押した時の小さなカチッ音（ごく短く、音量は控えめ） */
+function tapTick(){tone(1900,0.025,'square',0.012,0);}
+/* ---- 場面ごとの音（質感を変えて聞き分けやすく） ---- */
+function noiseBurst(dur,type,freq,vol,delay){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+(delay||0);
+    s.buffer=b;f.type=type;f.frequency.value=freq;g.gain.value=vol;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+  }catch(e){}
+}
+/* 単語（問題）をめくる: 紙がシャッと滑る音 */
+function pageFlip(){noiseBurst(0.16,'bandpass',2600,0.22,0);}
+/* 録音の開始: 短いピッ */
+function recBeep(){tone(1400,0.08,'sine',0.05,0);}
+/* マイルがたまる: 小さなコイン音「チリン」が連続 */
+function coinSound(){[1319,1568,1976,2637].forEach(function(f,i){tone(f,0.16,'triangle',0.04,i*0.06);});}
+/* コンボの節目（5問目以降）: 上がっていくアルペジオ */
+function arpeggioUp(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.3,'sine',0.05,i*0.08);});}
+/* 日次目標の達成: ベルの「ピンポーン」（搭乗チャイムとは音色を変える） */
+function bellPingPong(){tone(1046,0.9,'triangle',0.06,0);tone(1318,1.2,'triangle',0.05,0.35);}
+/* レッスンへ入る: 扉が閉まるような金属のガチャッ */
+function doorClick(){noiseBurst(0.05,'highpass',3500,0.3,0);tone(1800,0.03,'square',0.03,0);}
+/* 復習に入る: やわらかい「ポン」 */
+function softPon(){tone(660,0.25,'sine',0.05,0,-80);}
+/* 読み込み失敗: 低い「ブー」 */
+function failBoo(){tone(160,0.5,'sawtooth',0.035,0,-30);tone(120,0.5,'sawtooth',0.035,0.15,-20);}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('button,.card,.slot'):null;
+  if(t&&!t.disabled)tapTick();
+  if(t&&t.getAttribute&&t.getAttribute('data-mode')==='review'&&!t.disabled){try{softPon();}catch(err){}}
+},true);
+/* iPhone app: navigator.vibrate does nothing inside the native WebView, so use the Haptics plugin (hapt) */
+function buzz(ms){if(BF_APP){try{hapt('tap');}catch(e){}return;}try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var tts={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),voices:[]};
 function loadVoices(){try{tts.voices=speechSynthesis.getVoices()||[];}catch(e){}}
 if(tts.ok){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}

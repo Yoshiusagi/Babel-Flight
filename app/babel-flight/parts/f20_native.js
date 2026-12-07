@@ -8,6 +8,11 @@
    - asks before anything is first sent to the AI (App Store rule 5.1.2(i))
    - the class / paid-plan test screens are off (the App Store version is free for now) */
 function nat(name){try{var p=window.Capacitor&&window.Capacitor.Plugins;return (p&&p[name])||null;}catch(e){return null;}}
+/* 自作のネイティブ機能 (WidgetBridge / LiveActivity) は window.Capacitor.Plugins に載らないことがあるので、ブリッジを直接呼ぶ */
+function ownCall(name,method,arg){
+  try{var C=window.Capacitor;if(C&&typeof C.nativePromise==='function')return Promise.resolve(C.nativePromise(name,method,arg||{}));}catch(e){return Promise.reject(e);}
+  return Promise.reject(new Error('bridge missing'));
+}
 function natCall(name,method,arg){
   var p=nat(name);if(!p||typeof p[method]!=='function')return Promise.reject(new Error('unavailable'));
   try{return Promise.resolve(p[method](arg));}catch(e){return Promise.reject(e);}
@@ -27,23 +32,31 @@ function devPut(d){try{localStorage.setItem(DEV_KEY,JSON.stringify(d));}catch(e)
 /* ---- vibration ---- */
 var VIB_WEB=false;
 try{VIB_WEB=!BF_APP&&typeof navigator.vibrate==='function'&&/Android/i.test(navigator.userAgent||'');}catch(e){}
-function vibOK(){return BF_APP?!!nat('Haptics'):VIB_WEB;}
+/* iPhone: the Haptics plugin is called through the native bridge directly. window.Capacitor.Plugins only
+   lists plugins the web page has registered, and this page never registers Haptics, so the old check
+   (nat('Haptics')) was false and every buzz was silently skipped. */
+function vibOK(){return BF_APP?true:VIB_WEB;}
+/* iPhone: only the long system buzz (Haptics.vibrate) reaches the body on this phone. The tested rhythms:
+   1回=正解, 2回=不正解, 3回=連続正解(3問目以降), ブブブ(4回)=レッスン完了・ランクアップ。タップは無振動 */
+var HAP_PAT={ok:[[400,0]],ng:[[150,0],[150,100]],combo:[[150,0],[150,100],[150,200]],big:[[200,0],[200,120],[200,240],[200,360]],goal:[[300,0],[300,1000]]};
+function hapPat(kind){
+  var P=HAP_PAT[kind];if(!P)return;
+  P.forEach(function(p){setTimeout(function(){ownCall('Haptics','vibrate',{duration:p[0]}).catch(function(){});},p[1]);});
+}
+/* ミシン目の一つ一つ用の短い振動（長さで感じ分けられることを確認済み） */
+function hapShort(ms){
+  if(!vibOK()||!devSet().vib)return;
+  if(BF_APP){ownCall('Haptics','vibrate',{duration:ms}).catch(function(){});return;}
+  try{navigator.vibrate(ms);}catch(e){}
+}
 function hapt(kind){
   if(!vibOK()||!devSet().vib)return;
-  if(BF_APP){
-    var p;
-    if(kind==='ok')p=natCall('Haptics','notification',{type:'SUCCESS'});
-    else if(kind==='ng')p=natCall('Haptics','notification',{type:'ERROR'});
-    else if(kind==='big')p=natCall('Haptics','impact',{style:'HEAVY'});
-    else p=natCall('Haptics','impact',{style:'LIGHT'});
-    p.catch(function(){});
-    return;
-  }
+  if(BF_APP){hapPat(kind);return;}
   try{navigator.vibrate(kind==='ok'?18:kind==='ng'?[30,40,30]:kind==='big'?[20,40,70]:8);}catch(e){}
 }
 (function(){
   var g=fxGood,b=fxBad,c=confetti,t=tapTick;
-  fxGood=function(){hapt('ok');return g.apply(this,arguments);};
+  fxGood=function(){hapt(F&&F.combo>=2?'combo':'ok');return g.apply(this,arguments);};
   fxBad=function(){hapt('ng');return b.apply(this,arguments);};
   confetti=function(){hapt('big');return c.apply(this,arguments);};
   tapTick=function(){if(save.tap)hapt('tap');return t.apply(this,arguments);};
@@ -52,7 +65,8 @@ function hapt(kind){
 function vibRowHTML(){
   if(!vibOK())return '';
   var on=devSet().vib;
-  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button></div>';
+  return '<div class="set-row"><span>振動</span><button class="ghost" type="button" data-toggle-vib aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>'+
+    '</div>';
 }
 
 /* ---- AI: ask once before anything is sent (shown on the first AI use in the app) ---- */
@@ -91,16 +105,35 @@ var REM={busy:false,again:false,timer:0,denied:false};
 function remIds(){var a=[];for(var i=0;i<REM_DAYS;i++)a.push({id:REM_BASE+i});return a;}
 /* ---- ホーム画面のウィジェット (iOS): 3行だけ App Group に置く。表示の言葉は今の表示言語で作る ---- */
 function widgetPush(){
-  if(!BF_APP||!nat('WidgetBridge'))return;
+  if(!BF_APP)return;
   try{
     var s=streakNow(),t=todayCount(),due=dueList(save.lang).length;
-    natCall('WidgetBridge','setSummary',{
+    var LGw=LANGS[save.lang]||{};
+    /* ランク（RANKS と同じ区切り）：今のランクの始まりと、次のランクの始まりのマイル数 */
+    var mi=Math.max(0,Math.round(+save.miles||0)),cur=RANKS[0],nxt=null;
+    for(var ri=0;ri<RANKS.length;ri++){if(mi>=RANKS[ri][2]){cur=RANKS[ri];nxt=RANKS[ri+1]||null;}}
+    ownCall('WidgetBridge','setSummary',{
       line1:'Babel Flight',
       line2:uiF('連続{0}日',[s]),
-      line3:uiF('今日 {0}/{1}レッスン',[t,save.goal])+(due?' ・ '+uiF('復習 {0}フレーズ',[due]):'')
+      line3:uiF('今日 {0}/{1}レッスン',[t,save.goal])+(due?' ・ '+uiF('復習 {0}フレーズ',[due]):''),
+      streak:s,done:t,goal:save.goal,reviews:due,dest:LGw.city||'',rankEn:cur[1],miles:mi,milesFrom:cur[2],milesTo:nxt?nxt[2]:0,flights:Math.max(0,Math.round(+save.flights||0))
     }).catch(function(){});
   }catch(e){}
 }
+/* ---- Dynamic Island / ロック画面 (iOS 16.2+): レッスン中だけ表示。対応していない端末では何もしない ---- */
+var LIVE={on:false};
+function liveState(){
+  var n=F&&F.queue?F.queue.length:0,LG=F?LANGS[F.lang]:null;
+  return {done:F?Math.min(F.idx,n):0,goal:Math.max(1,n),dest:LG?LG.city:'',phase:F?(MODE_TITLE[F.mode]||'レッスン'):'',hit:false,mi:Math.max(0,Math.round(+save.miles||0))};
+}
+function liveStart(){
+  if(!BF_APP)return;
+  ownCall('LiveActivity','start',liveState()).then(function(r){LIVE.on=!!(r&&r.started);}).catch(function(){LIVE.on=false;});
+}
+/* 起動時: 前のレッスンで出たままになっている Dynamic Island を消す */
+function liveClearLeft(){if(BF_APP)ownCall('LiveActivity','end',{}).catch(function(){});}
+function liveUpdate(){if(LIVE.on)ownCall('LiveActivity','update',liveState()).catch(function(){});}
+function liveEnd(delay){if(!LIVE.on)return;LIVE.on=false;setTimeout(function(){ownCall('LiveActivity','end',{}).catch(function(){});},delay||0);}
 function remSchedule(){
   if(!BF_APP||!nat('LocalNotifications'))return Promise.resolve();
   widgetPush();
@@ -155,7 +188,7 @@ function appCardHTML(){
 var SWB={x:0,y:0,on:false,el:null};
 function swbTarget(){
   var sh=document.querySelector('#sheetHost .sheet');
-  if(sh)return sh.querySelector('[data-close-sheet],[data-abort-no],[data-aic="no"]');
+  if(sh){if(sh.classList.contains('lesson-sheet'))return null;return sh.querySelector('[data-close-sheet],[data-abort-no],[data-aic="no"]');}
   var sel=['[data-abort]','[data-sc-end]','[data-atc-back]','[data-role-back]','[data-ai-drill-close]','[data-picker-close]','[data-ob-back]'];
   for(var i=0;i<sel.length;i++){
     var b=document.querySelector('#main '+sel[i]);
@@ -281,7 +314,7 @@ if(BF_APP){
   var bootNat=function(){
     natRestore().then(function(reloading){
       if(reloading)return;
-      offlineSync();natStatusBar();remCheckPermission();remSchedule();natMirrorSoon();
+      offlineSync();natStatusBar();remCheckPermission();remSchedule();natMirrorSoon();liveClearLeft();
       natCall('SplashScreen','hide',{fadeOutDuration:250}).catch(function(){});
     });
   };
@@ -312,6 +345,8 @@ var NTAB={on:false,last:'',listening:false};
 var NTAB_SYM={home:'house',review:'arrow.left.arrow.right',record:'doc.text'};
 function natTabsSync(show,view){
   if(!BF_APP||!nat('NativeTabs'))return;
+  /* iPad（幅760px以上）はネイティブのタブバーを使わず、HTML版の大きなタブバーを出す（f60_ipad_css.html） */
+  if(window.innerWidth>=760){document.body.classList.remove('native-tabs');if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}
   document.body.classList.add('native-tabs');
   natTabsListen();
   if(!show){if(NTAB.on){NTAB.on=false;NTAB.last='';natCall('NativeTabs','hide',{}).catch(function(){});}return;}

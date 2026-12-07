@@ -58,15 +58,19 @@ function landAi(){
     grade:mist===0?['全問正解！','ALL CORRECT','新しい文でも意味がわかった！']:['おつかれさま','PRACTICE DONE','新しい文で使い方をつかもう'],wrong:[],wrongTitle:'',wrongNote:''});
 }
 function completeLesson(o){
-  if(typeof gimmickOnDone==='function')gimmickOnDone();
+  var landing=ISL.on;
+  if(typeof gimmickOnDone==='function')gimmickOnDone(o.L);
+  liveEnd(landing?1600:0);
   var L=o.L,LG=LANGS[L],today=dayStr(),P=save.prog[L],rankBefore=statusIdx(),unitMode=(o.mode==='unit'||o.mode==='scene');
   if(!save.daily||save.daily.d!==today)save.daily={d:today,n:0};
   save.daily.n++;
+  if(typeof widgetPush==='function')widgetPush();   /* ホーム画面のウィジェットを今日の数に合わせる */
   var goalJust=save.daily.n===save.goal;
   var base=unitMode?20:15,c3=o.corr*3,sp=o.stars*(unitMode?15:10),miles=base+c3+sp;
   var lines=[[o.mode==='scene'?'通話完了':'レッスン完了',base],[(o.corrLabel||'正解')+' × '+o.corr,c3],['着陸評価 ★'+o.stars,sp]];
   if(goalJust){miles+=20;lines.push(['今日の目標達成',20]);}
   if(o.mode==='lounge'){miles+=LOUNGE_BONUS;lines.push(['ラウンジボーナス',LOUNGE_BONUS]);}
+  if(typeof gimmickIslandMiles==='function')gimmickIslandMiles(miles);
   var rec=null,ix=-1;
   if(unitMode){
     rec=P.units[o.uid]||{n:0,stars:0,last:''};
@@ -129,6 +133,10 @@ function completeLesson(o){
   cineLanding({no:o.landNo,city:c[0],cityJp:c[1],coord:ix>=0&&!o.city?fmtCoord(c):'',grade:o.grade[1]},function(){
     var main=$('main');main.innerHTML=h;main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');
     window.scrollTo(0,0);chimeLand();
+    setTimeout(function(){try{coinSound();}catch(e){}},700);
+    if(goalJust)setTimeout(function(){try{bellPingPong();hapt('goal');}catch(e){}},1500);
+    setTimeout(function(){try{stampSound();}catch(e){}},380);
+    if(rankAfter>rankBefore)setTimeout(function(){try{rankUpSound();}catch(e){}},1100);
     if(goalJust)confetti();
     if(typeof fxLand==='function')fxLand(goalJust,streakUp&&save.streak>1);
   });

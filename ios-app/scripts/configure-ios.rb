@@ -86,6 +86,7 @@ info["CFBundleLocalizations"] = ["ja"]
 info["ITSAppUsesNonExemptEncryption"] = false
 info["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]
 info["UIRequiresFullScreen"] = true
+info["NSSupportsLiveActivities"] = true   # Dynamic Island / ロック画面 (LiveActivity)
 schemes = (info["CFBundleURLTypes"] || []).reject { |t| (t["CFBundleURLSchemes"] || []).any? { |s| s.start_with?("com.googleusercontent.apps.") } }
 schemes << { "CFBundleURLName" => "google-sign-in", "CFBundleURLSchemes" => [google["REVERSED_CLIENT_ID"]] }
 info["CFBundleURLTypes"] = schemes
@@ -97,11 +98,23 @@ WIDGET_DIR = File.join(ROOT, "ios/App", WIDGET)
 WIDGET_RES = File.join(RES, "widget")
 widget_bid = "#{cap["appId"]}.widget"
 FileUtils.mkdir_p(WIDGET_DIR)
-%w[BabelWidget.swift WidgetShared.swift Info.plist BabelWidget.entitlements].each do |f|
+%w[BabelWidget.swift WidgetShared.swift LiveActivityShared.swift LiveActivityWidget.swift Info.plist BabelWidget.entitlements].each do |f|
   FileUtils.cp(File.join(WIDGET_RES, f), File.join(WIDGET_DIR, f))
 end
-%w[WidgetShared.swift WidgetBridgePlugin.swift NativeTabsPlugin.swift ViewController.swift].each do |f|
+%w[WidgetShared.swift WidgetBridgePlugin.swift NativeTabsPlugin.swift LiveActivityShared.swift LiveActivityPlugin.swift StorePlugin.swift ViewController.swift].each do |f|
   FileUtils.cp(File.join(WIDGET_RES, f), File.join(APP_DIR, f))
+end
+
+# Capacitor's storyboard opens a plain CAPBridgeViewController, which never calls our capacitorDidLoad,
+# so our native plugins (widget, Live Activity, tabs) were never registered. Point the first screen at ours.
+storyboard = File.join(APP_DIR, "Base.lproj/Main.storyboard")
+if File.exist?(storyboard)
+  sb = File.read(storyboard)
+  fixed = sb.gsub(/customClass="CAPBridgeViewController"( customModule="Capacitor")?/, 'customClass="ViewController" customModule="App"')
+  File.write(storyboard, fixed)
+  warn(fixed == sb ? "storyboard: first screen already ViewController? (no CAPBridgeViewController found)" : "storyboard: first screen -> ViewController")
+else
+  warn "storyboard not found: #{storyboard}"
 end
 
 # ---------- Xcode project ----------
@@ -116,7 +129,7 @@ end
 group.new_reference("App.entitlements") unless group.files.any? { |f| f.path == "App.entitlements" }
 
 # the app's Swift files (the plugin is registered in ViewController.swift)
-%w[WidgetShared.swift WidgetBridgePlugin.swift NativeTabsPlugin.swift ViewController.swift].each do |name|
+%w[WidgetShared.swift WidgetBridgePlugin.swift NativeTabsPlugin.swift LiveActivityShared.swift LiveActivityPlugin.swift StorePlugin.swift ViewController.swift].each do |name|
   ref = group.files.find { |f| f.path == name } || group.new_reference(name)
   target.source_build_phase.add_file_reference(ref, true) unless target.source_build_phase.files_references.include?(ref)
 end
@@ -124,7 +137,7 @@ end
 # the widget target, embedded in the app (PlugIns)
 widget = project.targets.find { |t| t.name == WIDGET } || project.new_target(:app_extension, WIDGET, :ios, "15.0")
 wgroup = project.main_group.children.find { |g| g.respond_to?(:path) && g.path == WIDGET } || project.main_group.new_group(WIDGET, WIDGET)
-%w[BabelWidget.swift WidgetShared.swift].each do |name|
+%w[BabelWidget.swift WidgetShared.swift LiveActivityShared.swift LiveActivityWidget.swift].each do |name|
   ref = wgroup.files.find { |f| f.path == name } || wgroup.new_reference(name)
   widget.source_build_phase.add_file_reference(ref, true) unless widget.source_build_phase.files_references.include?(ref)
 end
@@ -136,7 +149,7 @@ widget.build_configurations.each do |c|
   s["GENERATE_INFOPLIST_FILE"] = "NO"
   s["CODE_SIGN_ENTITLEMENTS"] = "#{WIDGET}/BabelWidget.entitlements"
   s["SWIFT_VERSION"] = "5.0"
-  s["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0"
+  s["IPHONEOS_DEPLOYMENT_TARGET"] = "16.2"   # the Lock Screen widgets and the Live Activity need iOS 16
   s["TARGETED_DEVICE_FAMILY"] = "1"
   s["SKIP_INSTALL"] = "YES"
   s["PRODUCT_NAME"] = WIDGET
@@ -168,7 +181,7 @@ target.build_configurations.each do |c|
   s["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
   s["MARKETING_VERSION"] = version
   s["CURRENT_PROJECT_VERSION"] = build
-  s["TARGETED_DEVICE_FAMILY"] = "1"            # iPhone (iPads run it in iPhone mode)
+  s["TARGETED_DEVICE_FAMILY"] = "1"           # iPhone のみ（iPad 対応は今回のアップデートから外す）
   s["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0"
   s["PRODUCT_BUNDLE_IDENTIFIER"] = cap["appId"]
   s["CODE_SIGN_STYLE"] = "Automatic"

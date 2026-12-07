@@ -4,7 +4,7 @@
    The ranking is OFF at first (some people find it stressful). While off, no miles go to the server; when on, the
    miles of each lesson are sent and friends who also turned it on are ranked for this week (Monday to Sunday). */
 
-var SOC={data:null,busy:false,err:'',msg:'',peek:null,code:'',sentMe:''};
+var SOC={data:null,busy:false,err:'',msg:'',peek:null,code:'',sentMe:'',profSent:''};
 var SOC_PEND='babelflight.friendCode',SOC_ON='babelflight.rankOn';
 function socCode(v){var c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-HJ-NP-Z2-9]{8}$/.test(c)?c:'';}
 function socOnLocal(){return !!(ACCT&&ACCT.me&&lsGet(SOC_ON)===ACCT.me.uid);}
@@ -13,8 +13,20 @@ function socErr(e){
     full:'フレンドは30人までです。',their_full:'相手のフレンドがいっぱいです。',too_many:'今日はたくさん追加しました。また明日ね。'})[e&&e.error]||'うまくいきませんでした。電波を確かめて、もう一度試してね。';
 }
 function socCall(m,p,b){return acctApi(m,p,b).then(function(j){if(!j||!j.ok)throw j||{};return j;});}
+/* プロフィール: the future job, the study language, the daily goal, the streak and the rank. 公開 (save.profVis 1) shows them to anyone who opens it. */
+function socMyProfile(){
+  var t=null;try{t=examTarget(save.lang);}catch(e){}
+  return {prof:save.prof||'',lang:save.lang||'',target:t?t.name:'',goal:save.goal||0,streak:streakNow()||0,rk:statusIdx(),vis:save.profVis===1?1:0};
+}
+function socProfSend(){
+  if(!ACCT.me)return;
+  var p=socMyProfile(),k=JSON.stringify(p);
+  if(SOC.profSent===k)return;SOC.profSent=k;
+  socCall('POST','/api/social/profile',p).catch(function(){SOC.profSent='';});
+}
 function socMe(){
   if(!ACCT.me)return;
+  socProfSend();
   var nm=save.name&&save.name!=='PASSENGER'?save.name:'',k=nm+'|'+(save.icon||'');
   if(SOC.sentMe===k)return;SOC.sentMe=k;
   socCall('POST','/api/social/me',{name:nm,icon:save.icon||''}).catch(function(){SOC.sentMe='';});
@@ -28,8 +40,21 @@ function socLoad(){
 function socRefresh(){
   if(document.querySelector('#sheetHost .soc-sheet'))socAddSheet();
   if(view==='record'){var y=window.scrollY;render();window.scrollTo(0,y);}
+  if(view==='profile')render();
 }
 function socAv(id){return '<span class="fam-av" aria-hidden="true">'+avatarHTML(id||'plane')+'</span>';}
+/* the profile as a boarding pass: 夢 / 学習言語 / 目標 / 連続 / ランク */
+function socProfCardHTML(p,name,icon){
+  var pr=profById(p.prof),lg=LANGS[p.lang],rk=RANKS[p.rk]||RANKS[0];
+  return '<div class="soc-ticket"><div class="soc-tk-top"><span class="lbl">搭乗券</span><span class="soc-tk-rank">'+esc(rk[0])+'</span></div>'+
+    '<div class="soc-tk-who">'+socAv(icon)+'<b translate="no">'+esc(name||'名前なし')+'</b></div>'+
+    '<dl class="soc-tk-dl">'+
+    '<div><dt>将来の夢</dt><dd>'+esc(pr?pr.jp:'未設定')+'</dd></div>'+
+    '<div><dt>学習言語</dt><dd>'+esc(lg?lg.name:'未設定')+'</dd></div>'+
+    '<div><dt>目標</dt><dd>'+esc(p.target||(p.goal?'1日'+p.goal+'レッスン':'未設定'))+'</dd></div>'+
+    '<div><dt>連続</dt><dd class="mono">'+(p.streak||0)+'日</dd></div>'+
+    '</dl></div>';
+}
 function socCardHTML(){
   if(!ACCT||!ACCT.on)return '';
   var h='<section class="card soc-card"><div class="card-h"><h2 class="jh">フレンド</h2><span class="lbl">FRIENDS</span></div>';
@@ -54,7 +79,7 @@ function socCardHTML(){
   h+='<span class="lbl soc-fl">フレンド '+fr.length+' / '+d.max+'</span>';
   if(!fr.length)h+='<p class="dim">まだフレンドはいません。コードを送るか、友達のコードを入れてね。</p>';
   else h+='<ul class="soc-list">'+fr.map(function(f){
-    return '<li>'+socAv(f.icon)+'<b translate="no">'+esc(f.name||'名前なし')+'</b>'+(typeof f.miles==='number'?'<span class="soc-mi mono">'+fmt(f.miles)+'<small> mi</small></span>':'')+
+    return '<li>'+socAv(f.icon)+'<button class="linkish soc-pname" type="button" data-soc-prof="'+f.id+'"><b translate="no">'+esc(f.name||'名前なし')+'</b></button>'+(typeof f.miles==='number'?'<span class="soc-mi mono">'+fmt(f.miles)+'<small> mi</small></span>':'')+
       '<button class="mini soc-rm" type="button" data-soc-rm="'+f.id+'" aria-label="'+esc(f.name||'この人')+'をフレンドから外す">✕</button></li>';
   }).join('')+'</ul>';
   if(SOC.msg)h+='<p class="fam-ok" role="status">'+esc(SOC.msg)+'</p>';
@@ -68,6 +93,7 @@ function socAddSheet(){
   if(!ACCT.me)h+='<p class="dim">ログインすると追加できます。</p><button class="go" type="button" data-acct-open>ログイン / 新規登録</button>';
   else if(SOC.peek){
     h+='<div class="fam-owner">'+socAv(SOC.peek.icon)+'<div><b translate="no">'+esc(SOC.peek.name||'名前なし')+'</b><small>とフレンドになります</small></div></div>'+
+      (SOC.peek.profile?socProfCardHTML(SOC.peek.profile,SOC.peek.name,SOC.peek.icon):'<p class="dim">このプロフィールは非公開です。フレンドになると見られます。</p>')+
       '<p class="dim">おたがいに名前とアイコンが見えるようになります。いつでも外せます。</p><button class="go" type="button" data-soc-confirm'+(SOC.busy?' disabled':'')+'>フレンドになる</button>';
   }else{
     h+='<p class="dim">友達の8文字のフレンドコードを入れてね。</p><input id="socIn" class="fam-in mono" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 2345" aria-label="フレンドコード" value="'+esc(SOC.code)+'">'+
@@ -75,6 +101,13 @@ function socAddSheet(){
   }
   if(SOC.err)h+='<p class="warn">'+esc(SOC.err)+'</p>';
   $('sheetHost').innerHTML=h+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+}
+function socProfSheet(id){
+  var f=((SOC.data&&SOC.data.friends)||[]).filter(function(x){return x.id===id;})[0];
+  if(!f)return;
+  $('sheetHost').innerHTML='<div class="sheet plain soc-sheet" role="dialog" aria-label="プロフィール"><div class="sheet-in"><span class="lbl">PROFILE</span><h3>'+esc(f.name||'名前なし')+'</h3>'+
+    (f.profile?socProfCardHTML(f.profile,f.name,f.icon):'<p class="dim">まだ情報がありません。</p>')+
+    '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 function socPeek(code){
   code=socCode(code);
@@ -127,6 +160,10 @@ document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   var a=function(n){return t.hasAttribute(n);},g=function(n){return t.getAttribute(n);};
   if(a('data-soc-retry')){SOC.err='';socLoad();return;}
+  if(a('data-soc-prof')){socProfSheet(g('data-soc-prof'));return;}
+  if(a('data-soc-vis')){
+    save.profVis=g('data-soc-vis')==='1'?1:0;store();SOC.profSent='';socProfSend();socRefresh();return;
+  }
   if(a('data-soc-send')){socSend(t);return;}
   if(a('data-soc-add')){SOC.err='';SOC.peek=null;SOC.code='';socAddSheet();return;}
   if(a('data-soc-peek')){var i=$('socIn');socPeek(i?i.value:'');return;}

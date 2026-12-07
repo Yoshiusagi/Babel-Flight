@@ -26,9 +26,12 @@ var GIMMICK_DEF=[
   {k:'pan',c:'all',t:'地図を左右になぞって動かせる（指を離すと戻る）'},
   {k:'bigdot',c:'all',t:'空港の点を大きくして、押しやすくする'},
   {k:'hoverpv',c:'all',t:'PCでは、空港にマウスを乗せるとレッスンの内容をプレビュー'},
-  {k:'citynames',c:'all',t:'空港の横に都市名を出す'}
+  {k:'citynames',c:'all',t:'空港の横に都市名を出す'},
+  {k:'island',c:'all',t:'レッスン中も画面の上に島（アプリ・iPhone）：飛行機が吸い込まれて入り、答えるたびに数字が進む'},
+  {k:'stamp',c:'all',t:'レッスンを終えると、都市のスタンプがぺたっと押される'},
+  {k:'bankpay',c:'all',t:'アプリ版：英検の級は買い切りで開く（App Store の購入）。オフにすると、全部の級が開いたまま'}
 ];
-var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
+var GIMMICK=(function(){try{var raw=localStorage.getItem('bf.gimmick');if(raw===null){var all={};GIMMICK_DEF.forEach(function(d){all[d.k]=true;});/* 試作（大胆）は初期状態でオフ。試作ルームでオンにできる */all.bigmap=false;all.pagemap=false;return all;}return JSON.parse(raw)||{};}catch(e){return {};}})();
 var GMK={flip:'',flipT:0};
 /* 保存されていない項目は「オン」（チェックを外したものだけ false になる） */
 function gimmickOn(k){return !!(BF_GM&&GIMMICK[k]!==false);}
@@ -149,16 +152,129 @@ if(BF_SIM){if(document.readyState==='loading')document.addEventListener('DOMCont
 
 /* ---- レッスンの前後の演出（flight開始・レッスン完了から呼ばれる） ---- */
 function gimmickOverlay(){var o=document.createElement('div');o.setAttribute('aria-hidden','true');o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483500;overflow:hidden';document.body.appendChild(o);return o;}
-/* 搭乗券: レッスンを始めたとき、下から出てきて少し傾く */
+/* 紙を破る音: ザラッとしたノイズ（効果音オフのときは鳴らない）。g は音量 */
+function tearSound(g){
+  if(!save.sound)return;var a=audio();if(!a)return;
+  try{
+    var n=Math.floor(a.sampleRate*0.3),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+    for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.4)*(Math.random()<0.55?1:0.25);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();
+    s.buffer=b;f.type='highpass';f.frequency.value=1600;gn.gain.value=(g===undefined?0.32:g);
+    s.connect(f);f.connect(gn);gn.connect(a.destination);s.start();
+  }catch(e){}
+}
+/* 切り口: 上から下へ、少しずつずれるギザギザの線 */
+function ticketCut(H,cut){
+  var pts=[],y=0,k=0;
+  while(y<H-4){pts.push({x:cut+(k%2?2.6:-2.6)*(0.5+Math.random()*0.8),y:y});y+=6+Math.random()*4;k++;}
+  pts.push({x:cut+(Math.random()-0.5)*3,y:H});
+  return pts;
+}
+/* 紙の形（本体 or 半券）。切れ込み（ミシン目の名残）。withRim のときだけ切り口の白い紙の芯を描く */
+function ticketSVG(uid,W,H,pts,part,withRim){
+  var f=function(p){return p.x.toFixed(1)+' '+p.y.toFixed(1);};
+  var edge=pts.map(function(p){return 'L'+f(p);}).join(' ');
+  var shape;
+  if(part==='main')shape='M0 0 '+edge+' L0 '+H+' Z';
+  else{
+    var back=pts.slice(0,-1).reverse().map(function(p){return 'L'+f(p);}).join(' ');
+    shape='M'+f(pts[0])+' L'+W+' 0 L'+W+' '+H+' L'+f(pts[pts.length-1])+' '+back+' Z';
+  }
+  var rim='M'+f(pts[0])+' '+pts.slice(1).map(function(p){return 'L'+f(p);}).join(' ');
+  var notches=pts.filter(function(p,i){return i%2===0;}).map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.7" fill="#000"/>';}).join('');
+  var defs='<defs><linearGradient id="'+uid+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+W+'" y2="'+H+'"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d4af37"/></linearGradient>'+
+    '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+notches+'</mask>'+
+    '<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .3 -.06" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">'+defs+
+    '<path d="'+shape+'" fill="url(#'+uid+'g)" mask="url(#'+uid+'m)"/>'+
+    '<path d="'+shape+'" fill="#000" filter="url(#'+uid+'n)" mask="url(#'+uid+'m)"/>'+
+    (withRim?'<path d="'+rim+'" fill="none" stroke="#fff7d6" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" mask="url(#'+uid+'m)"/>':'')+'</svg>';
+}
+/* 本体の文字と、半券の文字（バーコード入り） */
+function ticketMainTxt(cut,name){
+  return '<div style=\'position:absolute;left:16px;top:14px;width:'+(cut-32)+'px;color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace\'><div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+name+'</div></div>'+
+    '<div style=\'position:absolute;left:16px;bottom:11px;color:#1a1400;font:700 9px/1 "B612 Mono",monospace;letter-spacing:.14em;opacity:.7\'>BF223 ・ ECONOMY</div>';
+}
+function ticketBarcode(){
+  var seed=7,x=0,bars='',on=true;
+  while(x<72){seed=(seed*9301+49297)%233280;var bw=1+Math.floor(seed/233280*3);if(on)bars+='<rect x="'+x+'" y="0" width="'+bw+'" height="24" fill="#1a1400"/>';x+=bw;on=!on;}
+  return '<svg width="72" height="24" viewBox="0 0 72 24" style="display:block">'+bars+'</svg>';
+}
+function ticketStubTxt(cut){
+  return '<div style=\'position:absolute;left:'+(cut+6)+'px;right:6px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1400;font:700 11px/1.4 "B612 Mono",monospace\'><div style="font-size:9px;letter-spacing:.2em">GATE</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">A1</div><div style="margin-top:2px">SEAT 1A</div><div style="margin-top:6px">'+ticketBarcode()+'</div></div>';
+}
+/* 搭乗券: 下から出てきて、点線の上を指でなぞると切れる。指を離すと残りは自動で切れる。
+   切れた部分は少しずつずれて、半券はひらひら落ちる */
 function gimmickTicketFx(){
   if(reduceMotion||!document.body.animate)return;
-  var o=gimmickOverlay(),t=document.createElement('div');
-  var w=Math.min(300,innerWidth-40);
-  t.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;margin-left:-'+(w/2)+'px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#f6e7b4,#d4af37);color:#1a1400;font:700 12px/1.5 "B612 Mono",monospace;box-shadow:0 12px 30px rgba(0,0,0,.45)';
-  t.innerHTML='<div style="font-size:10px;letter-spacing:.2em">BOARDING PASS</div><div style="font-size:18px;font-family:system-ui,sans-serif;font-weight:800">'+(LANGS[save.lang]?LANGS[save.lang].name:'')+'</div><div>GATE A1 ・ SEAT 1A</div>';
-  o.appendChild(t);
-  var a=t.animate([{transform:'translateY(60px) rotate(-8deg)',opacity:0},{transform:'translateY(0) rotate(-2deg)',opacity:1,offset:.45},{transform:'translateY(-10px) rotate(0deg)',opacity:1,offset:.7},{transform:'translateY(-40px)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)'});
-  a.onfinish=function(){o.remove();};
+  var o=gimmickOverlay(),w=Math.min(300,innerWidth-40),H=118,cut=Math.round(w*0.7),pts=ticketCut(H,cut),id='tk'+Math.random().toString(36).slice(2,7);
+  var name=LANGS[save.lang]?LANGS[save.lang].name:'';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;left:50%;bottom:18%;width:'+w+'px;height:'+H+'px;margin-left:-'+(w/2)+'px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));pointer-events:auto;touch-action:none;cursor:grab';
+  function layer(part,k,rim,txt){var d=document.createElement('div');d.style.cssText='position:absolute;inset:0';d.innerHTML=ticketSVG(id+part+k,w,H,pts,part,rim)+txt;wrap.appendChild(d);return d;}
+  var mB=layer('main','b',false,ticketMainTxt(cut,name)),sB=layer('stub','b',false,ticketStubTxt(cut)),mT=layer('main','t',true,ticketMainTxt(cut,name)),sT=layer('stub','t',true,ticketStubTxt(cut));
+  var fib=document.createElementNS('http://www.w3.org/2000/svg','svg'),fpath=document.createElementNS('http://www.w3.org/2000/svg','path');
+  fib.setAttribute('width',w);fib.setAttribute('height',H);fib.setAttribute('viewBox','0 0 '+w+' '+H);fib.style.cssText='position:absolute;left:0;top:0;overflow:visible;pointer-events:none';
+  fpath.setAttribute('fill','none');fpath.setAttribute('stroke','#fffaf0');fpath.setAttribute('stroke-width','.8');fpath.setAttribute('stroke-linecap','round');
+  fib.appendChild(fpath);wrap.appendChild(fib);
+  o.appendChild(wrap);
+  var Y=0,state='ready',drag=false,lastSnd=0,lastStep=0;
+  function paint(){
+    var r=Y/H,dx=10*r,th=5*r,dy=2*r,y=Y.toFixed(1);
+    mT.style.clipPath=sT.style.clipPath='inset(0px 0px calc(100% - '+y+'px) 0px)';
+    mB.style.clipPath=sB.style.clipPath='inset('+y+'px 0px 0px 0px)';
+    sT.style.transformOrigin=cut+'px '+y+'px';
+    sT.style.transform='translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) rotate('+th.toFixed(2)+'deg)';
+    /* 切れ目の前線に残る紙の繊維（引っ張られて伸び、限界で切れる） */
+    var d='';
+    if(Y>0&&Y<H&&dx<=7){for(var k=-2;k<=2;k++){var x0=cut+k*5+(k%2?1:-1)*0.8;d+='M'+x0.toFixed(1)+' '+y+' Q'+(x0+dx/2).toFixed(1)+' '+(Y+2.5).toFixed(1)+' '+(x0+dx).toFixed(1)+' '+y+' ';}}
+    fpath.setAttribute('d',d);
+  }
+  function setY(v){
+    v=Math.max(0,Math.min(H,v));if(v<=Y)return;
+    var prev=Y;Y=v;paint();
+    if(Math.floor(Y/12)!==Math.floor(prev/12)&&Date.now()-lastSnd>50){lastSnd=Date.now();tearSound(0.1);}
+    if(Math.floor(Y/36)!==Math.floor(prev/36))hapt('tap');
+  }
+  function complete(){
+    if(state==='done')return;state='done';setY(H);fib.style.display='none';
+    sT.animate([{transform:sT.style.transform,opacity:1},{transform:'translate(18px,-4px) rotate(9deg)',opacity:1,offset:.18},{transform:'translate(40px,170px) rotate(26deg)',opacity:0}],{duration:1100,easing:'cubic-bezier(.45,0,.85,.4)',fill:'both'});
+    mT.animate([{transform:'translateX(0)'},{transform:'translateX(-2.5px) rotate(-.6deg)',offset:.3},{transform:'translateX(0)'}],{duration:260});
+    tearSound(0.34);vibeSeq([['big',0],['tap',90]]);
+    setTimeout(function(){try{wrap.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=function(){o.remove();};}catch(e){o.remove();}},1000);
+  }
+  function finishTear(){
+    if(state!=='ready')return;state='tearing';
+    var from=Y,t0=performance.now(),dur=Math.max(260,(H-from)*6);
+    (function step(now){
+      var k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      setY(from+(H-from)*e);
+      if(k<1&&o.isConnected)requestAnimationFrame(step);else complete();
+    })(t0);
+  }
+  function loc(e){var r=wrap.getBoundingClientRect();return {x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*H/r.height};}
+  var hint=document.createElement('div');
+  hint.textContent='点線をなぞって切る ✂';
+  hint.style.cssText='position:absolute;left:50%;bottom:calc(18% - 34px);transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,20,36,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap';
+  o.appendChild(hint);
+  hint.animate([{opacity:0},{opacity:1}],{delay:700,duration:400,fill:'backwards'});
+  wrap.addEventListener('pointerdown',function(e){
+    if(state!=='ready')return;var p=loc(e);if(Math.abs(p.x-cut)>44)return;
+    drag=true;try{wrap.setPointerCapture(e.pointerId);}catch(_){}
+    hint.remove();e.preventDefault();
+  });
+  wrap.addEventListener('pointermove',function(e){
+    if(!drag||state!=='ready')return;var p=loc(e);
+    if(Math.abs(p.x-cut)<=60)setY(p.y);
+  });
+  function endDrag(){if(!drag)return;drag=false;if(state==='ready'&&Y>0)finishTear();}
+  wrap.addEventListener('pointerup',endDrag);wrap.addEventListener('pointercancel',endDrag);
+  /* 最初に出てくる動き（ここでは切らない）→ 指で切るのを待つ */
+  wrap.animate([{transform:'translateY(60px) rotate(0deg)',opacity:0,easing:'cubic-bezier(.2,.8,.2,1)'},{transform:'translateY(0)',opacity:1}],{duration:900,fill:'forwards'});
+  paint();
+  /* 9秒触られなければ自動で切る。何があっても16秒で消す */
+  setTimeout(function(){if(state==='ready'&&Y===0){hint.remove();finishTear();}},9000);
+  setTimeout(function(){if(o.isConnected)o.remove();},16000);
 }
 /* シャンパン: 金の泡が下から上がる */
 function gimmickChampagne(){
@@ -178,14 +294,164 @@ function gimmickShake(){
   if(!h||reduceMotion||!h.animate)return;
   h.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(4px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'translate(0,0)'}],{duration:480,easing:'ease-out'});
 }
+/* ---- アプリの中の島（Dynamic Island の見た目）: アプリを開いている間も出す ---- */
+var ISL={on:false,total:0,done:0,dest:''};
+function gimmickIslandOK(){return gimmickOn('island')&&(BF_APP||BF_SIM)&&!reduceMotion&&!!document.body.animate;}
+/* 本物の島（画面の上の真ん中）の位置。アプリの中に島は作らず、本物の島に合わせて動かす */
+function islandTarget(){return {x:innerWidth/2,y:29.5};}
+function gimmickIslandStart(){
+  if(!gimmickIslandOK()||ISL.on||!F)return;
+  ISL.on=true;ISL.total=Math.max(1,F.queue.length);ISL.done=0;ISL.dest=liveState().dest||'';
+}
+/* 白い大きな飛行機（離陸の演出）が、本物の島に吸い込まれる */
+function gimmickFlyToIsland(pl){
+  if(!ISL.on||!pl||!pl.animate)return;
+  var r=pl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var t=islandTarget(),dx=t.x-cx,dy=t.y-cy;
+  pl.style.animation='none';
+  pl.animate([
+    {transform:'translate(-50%,-50%) rotate(-90deg) scale(1)',opacity:1},
+    {transform:'translate(calc(-50% + '+(dx*0.55)+'px),calc(-50% + '+(dy*0.55-40)+'px)) rotate(-70deg) scale(.7)',opacity:1,offset:.6},
+    {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) rotate(-60deg) scale(.12)',opacity:0}
+  ],{duration:1000,delay:150,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'});
+}
+/* 答えるたび: 進み具合は本物の島（ライブアクティビティ）に送られる（liveUpdate） */
+function gimmickIslandStep(){
+  if(!ISL.on||!F)return;
+  ISL.total=Math.max(1,F.queue.length);ISL.done=Math.min(F.idx,ISL.total);
+}
+/* 着陸: 本物の島に「着陸」と出す（終わりは completeLesson が少し待ってから消す） */
+function gimmickIslandDone(){
+  if(!ISL.on)return;ISL.on=false;
+  gimmickIslandLanding();
+  if(BF_APP)ownCall('LiveActivity','update',{done:ISL.total,goal:ISL.total,dest:ISL.dest,phase:'着陸 🛬'}).catch(function(){});
+}
+/* 正解: 連続正解は島の下に雲が流れる / 間違い: 島に「もう一回！」と出す */
+function gimmickIslandJudge(ok){
+  /* 振動は fxGood / fxBad 側で鳴らす（二重にしない） */
+  if(!ISL.on)return;
+  if(ok){
+    if(F&&F.combo>=3)gimmickIslandTrail();
+    /* the plane flashes gold on the real island for a moment, then goes back */
+    if(BF_APP){ownCall('LiveActivity','update',Object.assign(liveState(),{hit:true})).catch(function(){});setTimeout(function(){if(ISL.on)liveUpdate();},650);}
+  }
+  if(!ok&&BF_APP){
+    ownCall('LiveActivity','update',Object.assign(liveState(),{phase:'もう一回！'})).catch(function(){});
+    setTimeout(function(){if(ISL.on)liveUpdate();},1500);
+  }
+}
+/* 連続正解: 本物の島の下に、白い雲が流れ落ちる */
+function gimmickIslandTrail(){
+  if(!ISL.on||!document.body.animate)return;
+  var t=islandTarget();
+  for(var i=0;i<3;i++){(function(i){
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');
+    var sz=8+i*3;
+    d.style.cssText='position:fixed;left:'+(t.x-sz/2+(i-1)*6)+'px;top:'+(52+i*4)+'px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;z-index:2147483449;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.6);opacity:.85';
+    document.body.appendChild(d);
+    var a=d.animate([{transform:'translate(0,0) scale(1)',opacity:.85},{transform:'translate('+((i-1)*8)+'px,'+(26+i*8)+'px) scale(1.5)',opacity:0}],{duration:800+i*120,delay:i*90,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){d.remove();};
+  })(i);}
+}
+/* 着陸（C）: 島から光の輪が広がり、光の筋が放射状に伸びて、白いダストが舞い落ちる */
+function gimmickIslandLanding(){
+  if(!document.body.animate||reduceMotion)return;
+  var t=islandTarget();
+  var ring=document.createElement('div');ring.setAttribute('aria-hidden','true');
+  ring.style.cssText='position:fixed;left:'+(t.x-30)+'px;top:'+(t.y-30)+'px;width:60px;height:60px;border-radius:50%;border:3px solid #ffcf26;box-shadow:0 0 18px rgba(255,207,38,.8);pointer-events:none;z-index:2147483449;';
+  document.body.appendChild(ring);
+  var ra=ring.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(5)',opacity:0}],{duration:950,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  ra.onfinish=function(){ring.remove();};
+  for(var i=0;i<12;i++){(function(i){
+    var ang=i*30,ray=document.createElement('div');ray.setAttribute('aria-hidden','true');
+    ray.style.cssText='position:fixed;left:'+(t.x-1.5)+'px;top:'+(t.y-22)+'px;width:3px;height:44px;border-radius:2px;background:linear-gradient(#fff6c2,rgba(255,207,38,0));pointer-events:none;z-index:2147483449;transform-origin:50% 100%;transform:rotate('+ang+'deg) translateY(-6px);opacity:0';
+    document.body.appendChild(ray);
+    var a=ray.animate([{transform:'rotate('+ang+'deg) translateY(-6px) scaleY(.2)',opacity:1},{transform:'rotate('+ang+'deg) translateY(-30px) scaleY(1.3)',opacity:0}],{duration:820,delay:60,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){ray.remove();};
+  })(i);}
+  for(var j=0;j<8;j++){(function(j){
+    var ang=j*45*Math.PI/180,dist=46+(j%3)*14,dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist*0.6+26,sz=5+(j%2)*3;
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');
+    d.style.cssText='position:fixed;left:'+(t.x-sz/2)+'px;top:'+(t.y-sz/2)+'px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7);pointer-events:none;z-index:2147483449;opacity:.9';
+    document.body.appendChild(d);
+    var a=d.animate([{transform:'translate(0,0) scale(1)',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) scale(1.6)',opacity:0}],{duration:900+j*40,delay:120+j*20,easing:'ease-out',fill:'forwards'});
+    a.onfinish=function(){d.remove();};
+  })(j);}
+}
+/* 途中でやめたとき: 白い飛行機が本物の島から下へ戻っていく */
+function gimmickIslandReturn(){
+  if(!ISL.on)return;ISL.on=false;
+  if(!document.body.animate||reduceMotion)return;
+  var t=islandTarget();
+  var p=document.createElement('div');p.setAttribute('aria-hidden','true');
+  p.innerHTML='<svg viewBox="-20 -14 36 28" width="58" height="45" style="display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))"><path d="'+PLANE_D+'" fill="#fff"/></svg>';
+  p.style.cssText='position:fixed;left:-29px;top:-22px;z-index:2147483460;pointer-events:none;will-change:transform';
+  document.body.appendChild(p);
+  var ex=innerWidth/2,ey=innerHeight*0.85,dx=ex-t.x,dy=ey-t.y;
+  var a=p.animate([
+    {transform:'translate('+t.x+'px,'+t.y+'px) rotate(-60deg) scale(.4)',opacity:0},
+    {transform:'translate('+(t.x+dx*0.4)+'px,'+(t.y+dy*0.4+20)+'px) rotate(-80deg) scale(.9)',opacity:1,offset:.35},
+    {transform:'translate('+ex+'px,'+ey+'px) rotate(-100deg) scale(.9)',opacity:0}
+  ],{duration:900,easing:'ease-in-out',fill:'forwards'});
+  a.onfinish=function(){p.remove();};
+}
+function gimmickIslandRemove(){ISL.on=false;}
+/* 白い大きな飛行機（離陸の演出）が、島に吸い込まれる。着いたら島が現れる */
+/* 島が現れて、ぽんと弾む */
+/* 答えるたび: 数字がパラッと変わり、飛行機が跳ねる */
+/* 着陸: 島が広がって「着陸」と出て、消える */
+/* 正解: 島がぷくっと広がって戻る / 間違い: 島がぷるっと揺れる */
+/* マイル: 島の下から「+ マイル」がふわっと上がる（レッスン完了） */
+function gimmickIslandMiles(n){
+  vibeSeq([['tap',500],['tap',640],['tap',780]]);
+  if(!gimmickOn('island')||!(BF_APP||BF_SIM)||reduceMotion||!document.body.animate||!n)return;
+  var o=gimmickOverlay(),t=document.createElement('div');
+  t.textContent='+'+n+' マイル';
+  t.style.cssText='position:absolute;left:50%;top:70px;font:900 22px/1 system-ui,-apple-system,sans-serif;color:#ffcf26;text-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;opacity:0';
+  o.appendChild(t);
+  var a=t.animate([
+    {opacity:0,transform:'translate(-50%,0) scale(.6)'},
+    {opacity:1,transform:'translate(-50%,-10px) scale(1.1)',offset:.25},
+    {opacity:1,transform:'translate(-50%,-30px) scale(1)',offset:.7},
+    {opacity:0,transform:'translate(-50%,-60px) scale(1)'}
+  ],{duration:1600,delay:500,easing:'ease-out',fill:'forwards'});
+  a.onfinish=function(){o.remove();};
+}
+/* 振動の並び: [種類, 何ms後] の列（種類は hapt の名前）。端末の「振動」設定を守る */
+function vibeSeq(steps){steps.forEach(function(st){setTimeout(function(){try{hapt(st[0]);}catch(e){}},st[1]);});}
+/* 連続正解: 飛行機の後ろに白い雲の尾が流れる */
+/* 途中でやめたとき: 白い飛行機が島から下へ戻っていく（着陸ではない） */
+/* 途中でやめたとき: 島をすぐ消す */
+/* スタンプ: 都市のスタンプがぺたっと押される */
+function gimmickStamp(L){
+  if(reduceMotion||!document.body.animate)return;
+  var LG=LANGS[L]||{},o=gimmickOverlay(),s=document.createElement('div');
+  s.style.cssText='position:absolute;left:50%;top:40%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:4px solid #e0567a;color:#e0567a;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font:800 13px/1.2 system-ui,-apple-system,sans-serif;text-align:center;box-shadow:inset 0 0 0 3px rgba(224,86,122,.25)';
+  s.innerHTML='<div style="font-size:12px;letter-spacing:.14em">'+(LG.code||'')+'</div><div style="font-size:18px;font-weight:900;margin:2px 0">'+(LG.city||'')+'</div><div style="font-size:11px">CLEARED</div>';
+  o.appendChild(s);
+  var R='rotate(-14deg)';
+  var a=s.animate([
+    {transform:R+' scale(2.2)',opacity:0},
+    {transform:R+' scale(.92)',opacity:1,offset:.35},
+    {transform:R+' scale(1.04)',opacity:1,offset:.5},
+    {transform:R+' scale(1)',opacity:1,offset:.6},
+    {transform:R+' scale(1)',opacity:0}
+  ],{duration:1900,easing:'ease-out',fill:'forwards'});
+  setTimeout(function(){try{tearSound();}catch(e){}vibeSeq([['big',0]]);},650);
+  a.onfinish=function(){o.remove();};
+}
 /* レッスン開始（startFlight の最初に呼ぶ） */
 function gimmickOnStart(){
+  try{doorClick();setTimeout(function(){boardChime();},450);}catch(e){}
   if(gimmickOn('ticketfx')&&gimmickCab()==='lounge')gimmickTicketFx();
 }
 /* レッスン完了（completeLesson の最初に呼ぶ） */
-function gimmickOnDone(){
+function gimmickOnDone(L){
+  vibeSeq([['big',0]]);
   if(gimmickOn('champagne')&&gimmickCab()==='suite')gimmickChampagne();
   if(gimmickOn('arrive'))gimmickShake();
+  gimmickIslandDone();
+  if(gimmickOn('stamp'))gimmickStamp(L);
 }
 
 /* ---- 地図をメインにする試作 ---- */
@@ -277,7 +543,7 @@ function gimmickPanSetup(M){
     var X=MAP;if(!st||!X)return false;var dx=x-st.x,dy=y-st.y;
     if(!st.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return false;st.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
     if(st.lock!=='x')return false;
-    X.panX=st.p+dx;X.dragT=performance.now();return true;
+    var pr=panRange(X);X.panX=clamp(st.p+dx,pr[0],pr[1]);X.dragT=performance.now();return true;
   }
   M.cv.addEventListener('touchstart',function(e){if(e.touches.length===1)startAt(e.touches[0].clientX,e.touches[0].clientY);else st=null;},{passive:true});
   M.cv.addEventListener('touchmove',function(e){if(!st||e.touches.length!==1)return;if(moveTo(e.touches[0].clientX,e.touches[0].clientY)&&e.cancelable)e.preventDefault();},{passive:false});
