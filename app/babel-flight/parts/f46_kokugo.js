@@ -63,7 +63,7 @@ function kkNextStep(k){
 }
 function kkGet(k){
   if(KK.data[k])return Promise.resolve(KK.data[k]);
-  return KK.load[k]||(KK.load[k]=fetch(bfSiteUrl('/kk/'+k+'.json'),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();})
+  return KK.load[k]||(KK.load[k]=fetch(BF_APP?'kk/'+k+'.json':bfSiteUrl('/kk/'+k+'.json'),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();})
     .then(function(d){KK.data[k]=d;return d;},function(e){KK.load[k]=null;throw e;}));
 }
 /* the stem: [ ] marks the part the question is about */

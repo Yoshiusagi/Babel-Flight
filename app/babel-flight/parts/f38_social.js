@@ -55,12 +55,6 @@ function socProfCardHTML(p,name,icon){
     '<div><dt>連続</dt><dd class="mono">'+(p.streak||0)+'日</dd></div>'+
     '</dl></div>';
 }
-function socProfSetHTML(){
-  var vis=save.profVis===1?1:0;
-  return '<div class="set-block soc-prof-set"><span class="lbl">わたしのプロフィール</span>'+socProfCardHTML(socMyProfile(),save.name&&save.name!=='PASSENGER'?save.name:'',save.icon||'')+
-    seg('data-soc-vis',String(vis),[['0','非公開'],['1','公開']])+
-    '<small class="dim">'+(vis?'公開：このプロフィールを開いた人は、全員この内容を見られます(フレンドコードを知っている人が対象)。':'非公開：フレンドだけが、この内容を見られます。')+'</small></div>';
-}
 function socCardHTML(){
   if(!ACCT||!ACCT.on)return '';
   var h='<section class="card soc-card"><div class="card-h"><h2 class="jh">フレンド</h2><span class="lbl">FRIENDS</span></div>';
@@ -69,7 +63,6 @@ function socCardHTML(){
   if(!d){if(!SOC.busy&&!SOC.err)setTimeout(socLoad,0);return h+(SOC.err?'<p class="warn">'+esc(SOC.err)+'</p><button class="ghost sm" type="button" data-soc-retry>もう一度</button>':'<p class="dim">読み込み中…</p>')+'</section>';}
   h+='<div class="soc-code"><div><span class="lbl">あなたのフレンドコード</span><b class="mono">'+d.code.slice(0,4)+' '+d.code.slice(4)+'</b></div>'+
     '<div class="soc-code-b"><button class="go sm" type="button" data-soc-send>送る</button><button class="ghost sm" type="button" data-soc-add>コードを入れる</button></div></div>';
-  h+=socProfSetHTML();
   /* the ranking */
   h+='<div class="set-block soc-rank-set"><span class="lbl">週のランキング</span>'+seg('data-soc-on',d.on?'1':'0',[['0','オフ'],['1','オン']])+
     '<small class="dim">'+(d.on?'オンのフレンドどうしで、今週(月〜日)のマイルを比べます。オフにすると、今週の記録は消えます。':'オフの間は、マイルはどこにも送られません。比べたくなったらオンにしてね。')+'</small></div>';

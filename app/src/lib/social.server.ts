@@ -187,8 +187,16 @@ function cleanName(v: unknown): string {
   if (typeof v !== "string") return "";
   return [...v.replace(/[\u0000-\u001f<>]/g, "").trim()].slice(0, 24).join("");
 }
+/** An icon is one of the app's icon ids, or the player's own photo (a small square JPEG as a data URL). */
+const PHOTO_MAX = 12000;
 function cleanIcon(v: unknown): string {
-  return typeof v === "string" && /^[a-z0-9-]{1,20}$/.test(v) ? v : "";
+  if (typeof v !== "string") return "";
+  if (/^[a-z0-9-]{1,20}$/.test(v)) return v;
+  return v.length <= PHOTO_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v) ? v : "";
+}
+/** Strangers (opened by a friend code) see the default icon, never someone's photo. */
+function strangerIcon(v: string): string {
+  return v.startsWith("data:") ? "" : v;
 }
 
 async function handleMe(db: D1Database, uid: string, body: Row | null): Promise<Response> {
@@ -249,7 +257,7 @@ async function handlePeek(db: D1Database, uid: string, body: Row | null): Promis
     ok: true,
     friend: {
       name: p.name,
-      icon: p.icon,
+      icon: strangerIcon(p.icon),
       ...(theirs.vis === 1 ? { profile: shownProfile(theirs) } : { private: true }),
     },
   });

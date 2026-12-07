@@ -118,9 +118,9 @@ function recordHTML(){
   var kept=!!(save.st&&save.st.until>now&&save.st.lv===rk&&rk>0);
   var pct=nx?clamp((win-cur[2])/(nx[2]-cur[2]),0,1)*100:100,h=topBar('記録','status'),stamps=0;
   ORDER.forEach(function(l){ALL_IDS[l].forEach(function(uid){if(unitRec(l,uid).n>0)stamps++;});});
-  h+='<section class="id-card'+((typeof perkHas==='function'?perkHas(5):rk>=RANKS.length-1)?' gold':'')+'"><button class="photo" type="button" data-icon-open aria-label="アイコンを変える">'+avatarHTML()+'<i class="photo-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button><div style="min-width:0"><span class="lbl">名前</span>'+
-     '<input id="pname" maxlength="14" value="'+esc(save.name)+'" aria-label="名前" autocomplete="off" spellcheck="false">'+
-     '<div class="cls">'+cur[0]+' ステータス'+(p?' ・ '+esc(p.jp)+'志望':'')+'</div><div class="cls-bar"><i style="width:'+pct+'%"></i></div>'+
+  h+='<section class="id-card'+((typeof perkHas==='function'?perkHas(5):rk>=RANKS.length-1)?' gold':'')+'"><button class="photo" type="button" data-tab="profile" aria-label="プロフィールを開く(アイコンや名前を変える)">'+avatarHTML()+'<i class="photo-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></i></button><div style="min-width:0"><span class="lbl">名前</span>'+
+     '<b class="id-name" translate="no">'+esc(save.name&&save.name!=='PASSENGER'?save.name:'PASSENGER')+'</b>'+
+     '<div class="cls">'+cur[0]+' ステータス</div><div class="cls-bar"><i style="width:'+pct+'%"></i></div>'+
      '<div class="lbl" style="margin-top:6px">'+(nx?'次の「'+nx[0]+'」まで '+fmt(Math.max(0,nx[2]-win))+' マイル':'最高ステータスに到達')+'</div>'+
      '<div class="lbl st-sub">直近6ヶ月 '+fmt(win)+' マイル'+(kept?' ・ '+fmtDate(save.st.until)+' まで有効':'')+'</div></div>'+
      (save.cap?capStampHTML():'')+'</section>';
@@ -197,7 +197,10 @@ function openIconSheet(){
       var lk=!!x[3]&&!fc&&!(typeof perkHas==='function'&&perkHas(x[3]));if(lk)anyLk=true;
       return '<button type="button" data-icon-set="'+x[0]+'" aria-pressed="'+(cur===x[0])+'" aria-label="'+x[2]+(lk?'(シルバーで解放)':fc?'(ファースト)':'')+'"'+(lk?' class="locked" disabled':fc?' class="fc-ic"':'')+'>'+avatarHTML(x[0])+(lk?'<i class="lock" aria-hidden="true">🔒</i>':'')+'</button>';}).join('')+
     '</div>'+(anyLk?'<p class="dim hint">🔒のアイコンは、シルバーになると使えます(一度なればずっと使えます)。</p>':'')+
-    (typeof fcOn==='function'&&fcOn()?'<p class="dim hint">金色のふちのアイコンは、ファーストクラスの間だけ使えます。</p>':'')+'<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
+    (typeof fcOn==='function'&&fcOn()?'<p class="dim hint">金色のふちのアイコンは、ファーストクラスの間だけ使えます。</p>':'')+
+    '<div class="icon-photo"><label class="ghost icon-photo-btn">アルバムから写真をえらぶ<input id="iconFile" type="file" accept="image/*"></label>'+
+    '<p class="dim hint">'+(cur.indexOf('data:')===0?'今は写真をつかっています。':'お気に入りの写真を、正方形にして使えます。')+'顔が写っていない写真がおすすめです(フレンドには見えます)。</p></div>'+
+    '<button class="ghost" type="button" data-close-sheet>閉じる</button></div></div>';
 }
 /* the first questions: 言語 → 学ぶ理由 → (仕事なら)職業 → レベル → 苦手なこと → 1日の目標 */
 function obSteps(){var s=['lang','why'];if(obDraft&&obDraft.why==='work')s.push('job');return s.concat(['level','weak','goal']);}

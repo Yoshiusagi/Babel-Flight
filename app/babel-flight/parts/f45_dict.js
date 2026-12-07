@@ -19,7 +19,7 @@ function dictOn(L){return L==='en'&&typeof UI!=='undefined'&&UI==='ja';}
 function dNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function dKey(s){var n=dNorm(s);return !n?'':n.length>1?n.slice(0,2):n+'_';}
 function dHira(s){return String(s||'').replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
-function dGet(p){return fetch(bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
+function dGet(p){return fetch(BF_APP?'dict/en/'+p:bfSiteUrl('/dict/en/'+p),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();});}
 function dMeta(){
   if(DICT.meta)return Promise.resolve(DICT.meta);
   return DICT.metaP||(DICT.metaP=dGet('meta.json').then(function(x){DICT.meta=x;return x;},function(e){DICT.metaP=null;throw e;}));
@@ -422,6 +422,7 @@ function offDict(){
     var row='<div class="off-row'+(d?' ok':'')+'"><div><b>英和辞典</b><small>'+(d?'✓ 保存済み ・ '+offMB(d.bytes):'約47,000語＋いまの英語 ・ 約8MB')+'</small></div>'+
       (OFF.busy==='dict'?'':'<button class="'+(d?'ghost':'go')+' sm" type="button" data-off-dict'+(OFF.busy?' disabled':'')+'>'+(d?'更新':'保存する')+'</button>')+'</div>';
     var at=-1;['<div class="off-prog"','<p class="warn">','<details class="off-what">'].some(function(m){at=h.indexOf(m);return at>=0;});
+    if(BF_APP)row='<div class="off-row ok"><div><b>英和辞典</b><small>✓ アプリに入っています(オフラインでも使えます)</small></div></div>';
     h=at>=0?h.slice(0,at)+row+h.slice(at):h;
     h=h.replace('単語の読み上げ</li>','単語の読み上げ・英和辞典(保存したとき)</li>');
     if(d&&h.indexOf('data-off-del')<0)h=h.replace(/<\/section>$/,'<button class="off-del" type="button" data-off-del>保存したデータを消す</button></section>');

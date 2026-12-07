@@ -3,7 +3,7 @@
 //  2. point canonical / og URLs at the website
 //  3. bundle the Google Fonts so the app looks right offline (skipped if there's no network)
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -73,4 +73,9 @@ for (const f of readdirSync(join(repo, "app/public/i18n"))) {
   if (f.endsWith(".json")) copyFileSync(join(repo, "app/public/i18n", f), join(www, "i18n", f));
 }
 console.log("i18n:", readdirSync(join(www, "i18n")).join(", "));
+// the English dictionary (単語をさがす) and the 国語 data also ship in the app: the app can't fetch them from the
+// website (its origin isn't allowed to read those files), so it reads these copies instead
+cpSync(join(repo, "app/public/dict"), join(www, "dict"), { recursive: true });
+cpSync(join(repo, "app/public/kk"), join(www, "kk"), { recursive: true });
+console.log("dict:", readdirSync(join(www, "dict/en")).join(", "), "· kk:", readdirSync(join(www, "kk")).join(", "));
 console.log("www/index.html", (Buffer.byteLength(html) / 1024).toFixed(0), "KB");

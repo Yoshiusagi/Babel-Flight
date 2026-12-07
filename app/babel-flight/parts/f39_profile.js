@@ -54,3 +54,24 @@ document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-pf-prof')){pickerBack='profile';go('picker');}
 });
+
+/* the album photo as the icon: a square crop, 96px, saved as a small JPEG (about 5 KB; the server takes up to 12 KB) */
+function iconPhotoSave(file){
+  if(!file||!/^image\//.test(file.type||''))return;
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    var S=96,c=document.createElement('canvas'),x=c.getContext('2d'),side=Math.min(img.naturalWidth,img.naturalHeight);
+    c.width=S;c.height=S;
+    x.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,S,S);
+    var d='';[0.72,0.5,0.35].some(function(q){d=c.toDataURL('image/jpeg',q);return d.length<=8000;});
+    URL.revokeObjectURL(url);
+    if(d.length>8000)return;
+    save.icon=d;store();SOC.sentMe='';closeSheet();render();socMe();
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);};
+  img.src=url;
+}
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||t.id!=='iconFile'||!t.files||!t.files[0])return;
+  iconPhotoSave(t.files[0]);t.value='';
+});
