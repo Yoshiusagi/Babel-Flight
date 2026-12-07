@@ -114,6 +114,8 @@ function seg(attr,cur,list){return '<div class="seg" role="group">'+list.map(fun
 var LEVELS=[['beg','はじめて'],['mid','少しわかる'],['adv','日常会話OK']];
 var GOALS=[[1,'1回'],[2,'2回'],[3,'3回'],[5,'5回']];
 /* the gear at the top of 記録: opens 学習の設定 (the share button used to be here) */
+/* the record tab's layout: パスポート (pass) or 数字 (num). The switch shows only in the test room build */
+var recStyle='pass';
 function recGearHTML(){return '<button class="share-ic" type="button" data-rec-settings aria-label="学習の設定" title="学習の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>';}
 /* one number of the record tab: a small label over a value */
 function recN(label,v){return '<div class="rec-n"><span class="lbl">'+label+'</span><b class="mono">'+v+'</b></div>';}
@@ -144,19 +146,25 @@ function recordHTML(){
   var h=topBar('記録','',true).replace('</header>',recGearHTML()+'</header>'),stamps=0;
   ORDER.forEach(function(l){ALL_IDS[l].forEach(function(uid){if(unitRec(l,uid).n>0)stamps++;});});
   /* friends (the friends card is put here by f38_social.js) */
+  if(typeof BF_SIM_FORCE!=='undefined'&&BF_SIM_FORCE)h+='<div class="rec-style">'+seg('data-rec-style',recStyle,[['pass','パスポート'],['num','数字']])+'</div>';
+  if(recStyle==='num'){
+    h+='<section class="rec-big"><div><span>今日</span><b>'+todayCount()+'<small> / '+save.goal+'</small></b></div><div><span>連続</span><b>'+streakNow()+'<small> 日</small></b></div><div><span>マイル</span><b>'+fmt(save.miles)+'</b></div><div><span>レッスン</span><b>'+fmt(save.flights)+'</b></div></section>';
+  }
   h+='<!--friends-->';
   h+='<section class="card rec-res"><div class="card-h"><h2 class="jh">ことばの実績</h2><span class="lbl">WORDS</span></div><div class="rec-nums2">'+
      recN('学習',fmt(totalLearned()))+recN('定着',fmt(totalMastered()))+recN('スタンプ',stamps)+'</div></section>';
-  /* one row per language, folded (tap to see the stamps) */
+  /* one row per language: a folded row (数字) or a passport page (パスポート) */
   (typeof myLangs==='function'?myLangs():ORDER).forEach(function(l){
-    var LG=LANGS[l],ids=pathIdsFor(l);
-    h+='<details class="rec-fold rec-lang" style="--lc:var(--c-'+l+')"><summary><span>'+LG.cityEn+' '+LG.code+'<small>'+esc(LG.name)+'</small></span><span class="lbl">'+unitsDone(l,ids)+' / '+ids.length+'</span></summary><div class="stamps">';
+    var LG=LANGS[l],ids=pathIdsFor(l),stampsHTML='';
     ids.forEach(function(uid){
       var rec=unitRec(l,uid);
-      if(rec.n>0)h+='<div class="slot got">'+stampSVG(l,uid,rec,'-'+l+uid)+'</div>';
-      else h+='<div class="slot empty">'+esc(unitTitle(uid))+'</div>';
+      stampsHTML+=rec.n>0?'<div class="slot got">'+stampSVG(l,uid,rec,'-'+l+uid)+'</div>':'<div class="slot empty">'+esc(unitTitle(uid))+'</div>';
     });
-    h+='</div></details>';
+    if(recStyle==='pass'){
+      h+='<section class="pass-page" style="--lc:var(--c-'+l+')"><div class="pass-h"><span class="pass-code">'+LG.cityEn+' '+LG.code+'</span><b>'+esc(LG.name)+'</b><span class="lbl">'+unitsDone(l,ids)+' / '+ids.length+'</span></div><div class="pass-row">'+stampsHTML+'</div></section>';
+    } else {
+      h+='<details class="rec-fold rec-lang" style="--lc:var(--c-'+l+')"><summary><span>'+LG.cityEn+' '+LG.code+'<small>'+esc(LG.name)+'</small></span><span class="lbl">'+unitsDone(l,ids)+' / '+ids.length+'</span></summary><div class="stamps">'+stampsHTML+'</div></details>';
+    }
   });
   /* the rest: status rewards, settings, account and app, about */
   var perks=typeof perksCardHTML==='function'?perksCardHTML():'',cabin=typeof cabinCardHTML==='function'?cabinCardHTML():'';

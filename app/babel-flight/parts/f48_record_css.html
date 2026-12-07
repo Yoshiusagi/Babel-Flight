@@ -17,4 +17,19 @@
 .rec-body{padding:0 10px 10px}
 .rec-body>.card{margin-top:10px}
 .rec-lang>.stamps{padding:0 14px 14px;margin-top:0}
+
+/* 記録: the two test layouts */
+.rec-style{margin:4px 0 14px}
+.rec-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.rec-big>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;min-width:0}
+.rec-big span{display:block;font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--ink2)}
+.rec-big b{display:block;margin-top:6px;font:700 40px/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--ink)}
+.rec-big b small{font-size:14px;color:var(--ink2)}
+.pass-page{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;min-width:0}
+.pass-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pass-code{font:700 11px var(--f-mono);letter-spacing:.14em;color:var(--lc,var(--ink2))}
+.pass-h b{font:700 17px var(--f-disp);color:var(--ink)}
+.pass-h .lbl{margin-left:auto}
+.pass-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.pass-row .slot{flex:0 0 auto;width:84px;scroll-snap-align:start}
 </style>
