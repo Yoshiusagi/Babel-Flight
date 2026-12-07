@@ -148,12 +148,11 @@ function lowerItems(){
   var all=[
     {k:'perk',t:'ステータス特典・搭乗クラス',s:'',body:(typeof perksCardHTML==='function'?perksCardHTML():'')+(typeof cabinCardHTML==='function'?cabinCardHTML():'')},
     {k:'acct',t:'アカウント・アプリ',s:'',body:(typeof acctCardHTML==='function'?acctCardHTML():'')+(typeof pwaCardHTML==='function'?pwaCardHTML():'')},
-    {k:'about',t:'このアプリについて',s:'',body:creditsHTML()+skipListHTML()},
     {k:'can',t:'できることリスト',s:'実際の場面で、何ができるようになったか',body:can}
   ];
   return all.filter(function(x){return !!x.body;});
 }
-function lowerHTML(){
+function lowerGroupHTML(){
   var items=lowerItems(),h='',sim=typeof BF_SIM_FORCE!=='undefined'&&BF_SIM_FORCE;
   if(!sim){
     items.forEach(function(x){h+='<details class="rec-fold"><summary>'+x.t+(x.s?'<small>'+x.s+'</small>':'')+'</summary><div class="rec-body">'+x.body+'</div></details>';});
@@ -174,6 +173,10 @@ function lowerHTML(){
     }).join('')+'</section>';
   }
   return h;
+}
+/* このアプリについて is not grouped: it sits below the groups, always open */
+function lowerHTML(){
+  return lowerGroupHTML()+'<section class="lower-about" aria-label="このアプリについて">'+creditsHTML()+skipListHTML()+'</section>';
 }
 function openLowerSheet(k){
   var x=lowerItems().filter(function(y){return y.k===k;})[0];
