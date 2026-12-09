@@ -1304,39 +1304,26 @@ body.gm-pagemap .ipad-langs .hero-langs{position:static;left:auto;right:auto;bot
 body.gm-pagemap #hero .hero-langs{display:none}
 /* ===== iPad（幅760pt以上）: ホームは左に地図（固定）、右に今日のレッスンを流す。iPhone の見た目は変えない ===== */
 @media (min-width:760px){
-  #app:has(#main > .hero){max-width:1120px}
-  #main:has(> .hero)::after{content:"";display:block;clear:both}
-  #main:has(> .hero) > .top{clear:both;margin-left:0;width:auto}
-  #main:has(> .hero) > .hero{float:left;width:calc(50% - 12px);position:sticky;top:0;z-index:2;height:100vh;height:100dvh;max-height:none;margin:0;-webkit-mask:none;mask:none;opacity:1 !important}
-  #main:has(> .hero) > *:not(.hero):not(.top):not(.ipad-langs){box-sizing:border-box;margin-left:calc(50% + 12px);width:calc(50% - 12px)}
+  /* 広い画面も1列（スマホと同じ並び）。幅だけ760pxに抑えて中央に置く */
+  #app:has(#main > .hero),#app:has(#main > .fl-top),#app:has(#main > .wb){max-width:760px;margin-left:auto;margin-right:auto}
   .sheet{max-width:600px;left:0;right:0;margin-left:auto;margin-right:auto}
-  /* レッスン画面: 上に機体の軌道とフェーズ、左に盤面と表示、右に問題と選択肢 */
-  #app:has(#main > .fl-top){max-width:1120px}
-  #main:has(> .fl-top){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:14px;align-items:start}
-  #main:has(> .fl-top) > .fl-top,#main:has(> .fl-top) > .profile,#main:has(> .fl-top) > .phase,#main:has(> .fl-top) > .pad-b{grid-column:1 / -1}
-  #main:has(> .fl-top) > .board,#main:has(> .fl-top) > .led{grid-column:1;min-width:0}
-  #main:has(> .fl-top) > .q{grid-column:2;grid-row:4 / span 2;min-width:0}
-  /* 下のタブバー（HTML版）: iPad では中央に大きめに */
+  /* 下のタブバー: 中央に大きめに */
   .tabs{left:0;right:0;margin-left:auto;margin-right:auto;max-width:760px;width:calc(100% - 48px);padding:8px 10px}
   .tabs-in{max-width:none}
   .tab{font-size:15px;padding:14px 8px 12px}
   .tab svg{width:30px;height:30px}
-  /* 学習言語の選び方: 地図の上の左側（次のフライトの横）に置く。地図の中のボタンは隠す */
-  .ipad-langs{display:block;float:left;width:calc(50% - 12px);margin:0 0 12px;box-sizing:border-box}
+  /* 学習言語の選び方: 地図の上に1行で置く（地図の中のボタンは隠す） */
+  .ipad-langs{display:block;margin:0 0 12px}
   .ipad-langs .hero-langs{position:static;left:auto;right:auto;bottom:auto;padding:0}
-  #main:has(> .hero) > .hero{clear:left}
   #hero .hero-langs{display:none}
-  /* 単語帳: iPad では読みやすい幅（760px）で中央に */
-  #app:has(#main > .wb){max-width:760px;margin-left:auto;margin-right:auto}
+  /* 単語帳: 読みやすい幅（760px）で中央に */
   #main > .wb{max-width:760px;margin-left:auto;margin-right:auto}
-  /* 余白の調整（iPad）: レッスンは盤面を広く・選択肢を大きく、下の余白は詰める。単語の検索は入力と結果を大きく */
-  #main:has(> .fl-top){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  #main:has(> .fl-top) > .pad-b{display:none}
+  /* レッスン: 選択肢を大きく（列は分けず1列） */
   #main:has(> .fl-top) .opts button{min-height:96px;font-size:20px;padding-top:22px;padding-bottom:22px}
   .wb #wbQ{min-height:76px;font-size:22px;padding:22px 22px}
   .wb #wbRes{font-size:18px}
   .wb #wbRes .card{padding:28px 28px}
-  /* 検索前の空き（iPad）: 最近の検索と、よく調べられる言葉を並べて埋める */
+  /* 検索前の空き（広い画面）: 最近の検索と、よく調べられる言葉を並べて埋める */
   .wb-extra{display:block;margin-top:22px}
   .wb-extra .lbl{display:block;margin:18px 0 10px}
   .wb-chips{display:flex;flex-wrap:wrap;gap:10px}
