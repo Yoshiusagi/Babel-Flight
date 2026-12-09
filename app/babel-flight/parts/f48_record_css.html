@@ -20,11 +20,11 @@
 
 /* 記録: the two test layouts */
 .rec-style{margin:4px 0 14px}
-.rec-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.rec-big>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;min-width:0}
-.rec-big span{display:block;font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--ink2)}
-.rec-big b{display:block;margin-top:6px;font:700 40px/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--ink)}
-.rec-big b small{font-size:14px;color:var(--ink2)}
+.rec-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rec-big>div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;min-width:0}
+.rec-big span{display:block;font:700 10px var(--f-mono);letter-spacing:.08em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-big b{display:block;margin-top:6px;font:700 clamp(17px,5.4vw,22px)/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.rec-big b small{font-size:11px;color:var(--ink2)}
 .pass-page{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;min-width:0}
 .pass-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .pass-code{font:700 11px var(--f-mono);letter-spacing:.14em;color:var(--lc,var(--ink2))}
