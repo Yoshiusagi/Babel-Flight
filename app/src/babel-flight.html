@@ -6329,8 +6329,12 @@ function passHTML(L,uid){
     '<div><span class="lbl">ゲート</span><div class="v">'+gateNo(L,uid)+'</div></div>'+
     '<div><span class="lbl">問題数</span><div class="v">'+(u.items.length*2)+'問</div></div>'+
     '<div><span class="lbl">定着度</span><div class="v">'+m+'%</div></div></div></div>'+
-    '<div class="pass-stub"><div class="tear-line tear-h" role="button" tabindex="0" data-tear="'+esc(uid)+'" aria-label="ミシン目を右へスライドして、このレッスンを始める">'+tearTeethHTML()+'</div><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
-    tearHTML(uid)+'</div></section>';
+    (BF_APP?
+      '<div class="pass-stub"><div class="tear-line tear-h" role="button" tabindex="0" data-tear="'+esc(uid)+'" aria-label="ミシン目を右へスライドして、このレッスンを始める">'+tearTeethHTML()+'</div><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
+      tearHTML(uid)+'</div></section>'
+    :
+      '<div class="pass-stub"><button class="go web-pass-btn" type="button" data-web-start="'+esc(uid)+'">レッスンを始める</button>'+
+      '<p class="dim hint">ボタンを押すと、搭乗券が切り取られて出発</p></div></section>');
 }
 function reviewHTML(){
   var L=save.lang,LG=LANGS[L],due=dueList(L),weak=weakList(L),learned=learnedList(L),nd=nextDueIn(L),h=topBar('復習');
@@ -6649,6 +6653,7 @@ function tearTeethHTML(){
     '.pass-stub::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,0px);width:7px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,0));opacity:var(--seam,0)}'+
     '.pass-stub.tear-fall::after{left:calc(var(--x,0px) - 7px);background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,0))}'+
     '.tear-hint{text-align:center;margin:6px 4px 0}'+
+    '.web-pass-btn{margin:12px 0 0;width:100%;min-height:52px}'+
     '.lesson-scrim{position:fixed;inset:0;z-index:29;touch-action:none;background:transparent}'+
     '.lesson-sheet{touch-action:none;overscroll-behavior:none}';
   document.head.appendChild(st);
@@ -7012,6 +7017,8 @@ function modeSoonHTML(L){
     '<p class="dim" style="font-size:13.5px;margin-top:4px">今は日常会話モードで、あいさつ・旅行フレーズ・旅行の場面の会話を学べます。ほかのモードも順番に増やしていきます。</p>'+
     '<button class="go" type="button" data-mode-set="daily">日常会話モードで学ぶ</button></section>';
 }
+/* Web版だけに出す案内（アプリの通知の説明） */
+function webAppCardHTML(){return '<section class="card web-app-card" aria-label="アプリの案内"><span class="lbl">APP</span><h2 class="jh">アプリなら通知で続けやすい</h2><p class="dim">アプリでは、練習の時間にお知らせが届きます。</p></section>';}
 function homeHTML(){
   var L=save.lang,LG=LANGS[L],p=profById(save.prof),anim=!!HOME_ANIM&&!reduceMotion,h=topBar('','progress');
   var ids=pathIds(L);
@@ -7024,6 +7031,7 @@ function homeHTML(){
   }
   var secs=pathSections(L),done=unitsDone(L,ids),total=ids.length,nextId=nextPathUnit(L),ni=Math.max(0,ids.indexOf(nextId));
   var nc=cityFor(L,ni),cp=curPos(L),from=cp>=0?cityFor(L,cp):TOKYO,dist=Math.round(haversine(from,nc));
+  if(!BF_APP)h+=webAppCardHTML();
   h+='<div class="ipad-langs">'+heroLangs()+'</div>';
   h+='<section class="hero" id="hero"><div class="hero-in" id="heroIn"><canvas id="map" class="mapcv" role="img" aria-label="'+esc(LG.name)+'のルートマップ。次の目的地は'+esc(nc[1])+'"></canvas>'+
      '<div class="hud"><div class="hud-l"><span class="lbl">NEXT STOP ・ '+esc(LG.name)+'</span><b class="mono">'+flapHTML(nc[0],anim)+'</b><small>'+esc(nc[1])+' ・ '+esc(unitTitle(nextId))+'</small></div>'+
@@ -7605,6 +7613,8 @@ function gimmickTearFx(){
   });
   function up(){if(!drag)return;drag=false;if(!torn)snap();}
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  /* Web版: ボタンを押すと搭乗券が出て、自動で切り取られる（アプリは引っぱる方式のまま） */
+  if(!BF_APP){setTimeout(function(){if(!torn)tear();},1100);}
   timer=setTimeout(function(){if(torn)return;torn=true;fade();},9000);
 }
 /* シャンパン: 金の泡が下から上がる */
@@ -30206,6 +30216,7 @@ document.addEventListener('click',function(e){
   if(a('data-go')){closeSheet();startUnitFlight(g('data-go'));return;}
   if(a('data-scene')){startScene(g('data-scene'),g('data-scmode'));return;}
   if(a('data-mode')){startMode(g('data-mode'));return;}
+  if(a('data-web-start')){closeSheet();startUnitFlight(g('data-web-start'));return;}
   if(a('data-fly-next')){startUnitFlight(g('data-fly-next'));return;}
   if(a('data-next-lesson')){var nu=g('data-next-lesson'),wait=pendingFly&&!reduceMotion?2300:250;go('home');setTimeout(function(){if(view==='home')openNodeSheet(nu);},wait);return;}
   if(a('data-home')){go('home');return;}

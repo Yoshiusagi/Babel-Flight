@@ -82,6 +82,8 @@ function modeSoonHTML(L){
     '<p class="dim" style="font-size:13.5px;margin-top:4px">今は日常会話モードで、あいさつ・旅行フレーズ・旅行の場面の会話を学べます。ほかのモードも順番に増やしていきます。</p>'+
     '<button class="go" type="button" data-mode-set="daily">日常会話モードで学ぶ</button></section>';
 }
+/* Web版だけに出す案内（アプリの通知の説明） */
+function webAppCardHTML(){return '<section class="card web-app-card" aria-label="アプリの案内"><span class="lbl">APP</span><h2 class="jh">アプリなら通知で続けやすい</h2><p class="dim">アプリでは、練習の時間にお知らせが届きます。</p></section>';}
 function homeHTML(){
   var L=save.lang,LG=LANGS[L],p=profById(save.prof),anim=!!HOME_ANIM&&!reduceMotion,h=topBar('','progress');
   var ids=pathIds(L);
@@ -94,6 +96,7 @@ function homeHTML(){
   }
   var secs=pathSections(L),done=unitsDone(L,ids),total=ids.length,nextId=nextPathUnit(L),ni=Math.max(0,ids.indexOf(nextId));
   var nc=cityFor(L,ni),cp=curPos(L),from=cp>=0?cityFor(L,cp):TOKYO,dist=Math.round(haversine(from,nc));
+  if(!BF_APP)h+=webAppCardHTML();
   h+='<div class="ipad-langs">'+heroLangs()+'</div>';
   h+='<section class="hero" id="hero"><div class="hero-in" id="heroIn"><canvas id="map" class="mapcv" role="img" aria-label="'+esc(LG.name)+'のルートマップ。次の目的地は'+esc(nc[1])+'"></canvas>'+
      '<div class="hud"><div class="hud-l"><span class="lbl">NEXT STOP ・ '+esc(LG.name)+'</span><b class="mono">'+flapHTML(nc[0],anim)+'</b><small>'+esc(nc[1])+' ・ '+esc(unitTitle(nextId))+'</small></div>'+

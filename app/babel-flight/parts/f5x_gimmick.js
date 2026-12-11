@@ -322,6 +322,8 @@ function gimmickTearFx(){
   });
   function up(){if(!drag)return;drag=false;if(!torn)snap();}
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  /* Web版: ボタンを押すと搭乗券が出て、自動で切り取られる（アプリは引っぱる方式のまま） */
+  if(!BF_APP){setTimeout(function(){if(!torn)tear();},1100);}
   timer=setTimeout(function(){if(torn)return;torn=true;fade();},9000);
 }
 /* シャンパン: 金の泡が下から上がる */

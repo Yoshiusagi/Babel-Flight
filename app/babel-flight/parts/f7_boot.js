@@ -18,6 +18,7 @@ document.addEventListener('click',function(e){
   if(a('data-go')){closeSheet();startUnitFlight(g('data-go'));return;}
   if(a('data-scene')){startScene(g('data-scene'),g('data-scmode'));return;}
   if(a('data-mode')){startMode(g('data-mode'));return;}
+  if(a('data-web-start')){closeSheet();startUnitFlight(g('data-web-start'));return;}
   if(a('data-fly-next')){startUnitFlight(g('data-fly-next'));return;}
   if(a('data-next-lesson')){var nu=g('data-next-lesson'),wait=pendingFly&&!reduceMotion?2300:250;go('home');setTimeout(function(){if(view==='home')openNodeSheet(nu);},wait);return;}
   if(a('data-home')){go('home');return;}

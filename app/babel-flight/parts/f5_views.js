@@ -42,8 +42,12 @@ function passHTML(L,uid){
     '<div><span class="lbl">ゲート</span><div class="v">'+gateNo(L,uid)+'</div></div>'+
     '<div><span class="lbl">問題数</span><div class="v">'+(u.items.length*2)+'問</div></div>'+
     '<div><span class="lbl">定着度</span><div class="v">'+m+'%</div></div></div></div>'+
-    '<div class="pass-stub"><div class="tear-line tear-h" role="button" tabindex="0" data-tear="'+esc(uid)+'" aria-label="ミシン目を右へスライドして、このレッスンを始める">'+tearTeethHTML()+'</div><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
-    tearHTML(uid)+'</div></section>';
+    (BF_APP?
+      '<div class="pass-stub"><div class="tear-line tear-h" role="button" tabindex="0" data-tear="'+esc(uid)+'" aria-label="ミシン目を右へスライドして、このレッスンを始める">'+tearTeethHTML()+'</div><div class="stub-row"><div class="barcode">'+barcodeSVG(flightNo(L,uid)+L)+'</div></div>'+
+      tearHTML(uid)+'</div></section>'
+    :
+      '<div class="pass-stub"><button class="go web-pass-btn" type="button" data-web-start="'+esc(uid)+'">レッスンを始める</button>'+
+      '<p class="dim hint">ボタンを押すと、搭乗券が切り取られて出発</p></div></section>');
 }
 function reviewHTML(){
   var L=save.lang,LG=LANGS[L],due=dueList(L),weak=weakList(L),learned=learnedList(L),nd=nextDueIn(L),h=topBar('復習');
@@ -362,6 +366,7 @@ function tearTeethHTML(){
     '.pass-stub::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,0px);width:7px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,0));opacity:var(--seam,0)}'+
     '.pass-stub.tear-fall::after{left:calc(var(--x,0px) - 7px);background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,0))}'+
     '.tear-hint{text-align:center;margin:6px 4px 0}'+
+    '.web-pass-btn{margin:12px 0 0;width:100%;min-height:52px}'+
     '.lesson-scrim{position:fixed;inset:0;z-index:29;touch-action:none;background:transparent}'+
     '.lesson-sheet{touch-action:none;overscroll-behavior:none}';
   document.head.appendChild(st);
