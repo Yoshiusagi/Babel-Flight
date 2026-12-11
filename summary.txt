@@ -1,0 +1,21 @@
+Xcode 26.3
+Build version 17C529
+babel-flight-ios@1.0.3 /Users/runner/work/Babel-Flight/Babel-Flight/ios-app
+├── @capacitor-firebase/authentication@7.5.0
+├── @capacitor/browser@7.0.5
+├── @capacitor/cli@7.6.11
+├── @capacitor/core@7.6.11
+├── @capacitor/filesystem@7.1.9
+├── @capacitor/haptics@7.0.5
+├── @capacitor/ios@7.6.11
+├── @capacitor/local-notifications@7.0.7
+├── @capacitor/preferences@7.0.4
+├── @capacitor/share@7.0.4
+├── @capacitor/splash-screen@7.0.5
+├── @capacitor/status-bar@7.0.6
+└── playwright@1.66.0
+
+fonts: 730 font files, 12.6 MB
+i18n: en.json, ko.json, zh.json
+dict: j, m.json, meta.json, w · kk: kj1.json, kj10.json, kj2.json, kj3.json, kj4.json, kj5.json, kj6.json, kj7.json, kj8.json, kj9.json, kjp1.json, kjp2.json, nk1.json, nk2.json, nk3.json, nk4.json, nk5.json, nk6.json, nk7.json
+www/index.html 4282 KB
